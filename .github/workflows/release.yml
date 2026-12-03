@@ -72,6 +72,16 @@ jobs:
           # Dashboard legal changelogs must match their canonical sources exactly.
           cmp package/CHANGELOG.md package/static/legal/CHANGELOG.de.md
           cmp package/CHANGELOG.en.md package/static/legal/CHANGELOG.en.md
+          # Prevent hiding notes in collapsed mobile booking cards.
+          python3 - <<'PYNOTES'
+          from pathlib import Path
+          for template in ('dashboard.html', 'bookings.html'):
+              source = (Path('package/templates') / template).read_text(encoding='utf-8')
+              start = source.index('<summary class="compact-booking-summary">')
+              end = source.index('</summary>', start)
+              assert 'compact-booking-note-preview' in source[start:end], template
+          assert '.compact-booking-note-preview' in Path('package/static/mobile.css').read_text(encoding='utf-8')
+          PYNOTES
           # Exercise the read-only Mobile API recurrence semantics before publishing.
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s package/tests -p 'test_*.py' -v
           [[ -x update.sh ]] || { echo 'update.sh must be executable in the release ZIP'; exit 1; }
