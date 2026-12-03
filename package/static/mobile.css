@@ -159,6 +159,8 @@
  :is(#buchungen,.web-bookings-compact) .compact-booking-heading{min-width:0;display:grid;gap:2px}
  :is(#buchungen,.web-bookings-compact) .compact-booking-title{font-size:.94rem;line-height:1.3;font-weight:750;color:#293e45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  :is(#buchungen,.web-bookings-compact) .compact-booking-subtitle{font-size:.74rem;line-height:1.35;color:#6a7d83;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ /* Keep the note visible in collapsed cards on both booking pages. */
+ :is(#buchungen,.web-bookings-compact) .compact-booking-note-preview{display:-webkit-box;min-width:0;max-width:100%;overflow:hidden;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;white-space:normal;color:#587078;font-size:.74rem;line-height:1.35}
  :is(#buchungen,.web-bookings-compact) .compact-booking-amount{font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;min-width:0;overflow-wrap:anywhere;line-height:1.3}
  :is(#buchungen,.web-bookings-compact) .compact-booking-amount.booking-neutral{color:#3d5d62}
  :is(#buchungen,.web-bookings-compact) .compact-booking-chevron{width:9px;height:9px;flex:none;border-right:2px solid #829397;border-bottom:2px solid #829397;transform:rotate(45deg);transition:transform .15s ease}

@@ -124,3 +124,9 @@ The original recurring dates, execution history, past postings, balances, export
 
 Includes Mobile API server recurring rules, complete monthly/history reports and secure account reconciliation. The development branch implementation is now released on `main`. Existing finance data and backup formats remain intact. [Changelog](CHANGELOG.en.md).
 
+
+
+## Release 1.9.62 (2026-12-03)
+
+The mobile dashboard and booking-entry history display transaction notes inside collapsed booking cards. Existing transactions, reports and API endpoints are unchanged.
+

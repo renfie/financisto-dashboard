@@ -1,3 +1,10 @@
+## 1.9.62 – Show notes in collapsed mobile booking cards (2026-12-03)
+
+- Display existing transaction notes directly in collapsed booking cards on the mobile dashboard and booking-entry page.
+- Show short notes in full and limit longer previews to two lines; expanded details retain the full original note.
+- Share the same styling on both mobile lists and add a regression test.
+- Desktop tables, transactions, balances, Mobile API and backup formats remain unchanged.
+
 ## 1.9.61 – Mobile API and financial reports (2026-11-26)
 
 - Official release of the complete current `develop` dashboard implementation.

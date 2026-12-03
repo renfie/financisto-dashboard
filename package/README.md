@@ -356,3 +356,9 @@ Bestehende Wiederholungen, Ausführungshistorie, Kontostände, Sicherungsformate
 
 Enthält die Mobile-API für wiederkehrende Serverregeln, vollständige Monats-/Historienberichte und sicheren Kontostandsabgleich. Der bisherige Entwicklungsstand wurde auf `main` übernommen. Bestehende Finanzdaten und Sicherungsformate bleiben erhalten. [Changelog](CHANGELOG.md).
 
+
+
+## Release 1.9.62 (03.12.2026)
+
+Die mobile Startseite und „Buchungen erfassen“ zeigen Notizen bereits im geschlossenen Buchungseintrag. Vorhandene Buchungen, Statistiken und API-Endpunkte bleiben unverändert.
+

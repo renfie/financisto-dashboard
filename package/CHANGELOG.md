@@ -1,3 +1,10 @@
+## 1.9.62 – Notizen in mobilen Buchungskarten sichtbar (03.12.2026)
+
+- Vorhandene Buchungsnotizen werden auf der mobilen Startseite und unter „Buchungen erfassen“ bereits in der geschlossenen Buchungskarte angezeigt.
+- Kurze Notizen vollständig lesbar, längere in einer zweizeiligen Vorschau; der vollständige Notiztext bleibt beim Aufklappen verfügbar.
+- Identische CSS-Regeln für beide mobilen Buchungslisten und zusätzlicher Regressionstest.
+- Unveränderte Desktop-Tabellen, Buchungen, Salden, Mobile-API und Sicherungsformate.
+
 ## 1.9.61 – Mobile-API und Finanzberichte (26.11.2026)
 
 - Freigabe des aktuellen Entwicklungsstands von `develop` als offizielles Dashboard-Release.

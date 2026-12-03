@@ -133,6 +133,7 @@
      {% if t.to_account_id %}Umbuchung{% elif t.payee_title %}{{ t.payee_title }}{% elif t.note %}{{ t.note }}{% elif t.adjustment %}Saldoabgleich{% elif t.category_title %}{{ t.category_title }}{% else %}{{ 'Ausgabe' if t.amount < 0 else 'Einnahme' if t.amount > 0 else 'Buchung' }}{% endif %}
     </span>
     <span class="compact-booking-subtitle">{{ t.day[8:10] }}.{{ t.day[5:7] }}.{{ t.day[:4] }}{% if t.day > today %} · <span class="future-booking-badge">Zukünftiges Buchungsdatum</span>{% endif %}{% if t.is_recurring %} · <span class="recurring-booking-badge">Wiederkehrend</span>{% elif t.is_rule_matched %} · <span class="rule-matched-badge">Regel zugeordnet</span>{% endif %} · {{ t.account_title }}{% if t.to_account_id %} → {{ t.target_account_title or 'Zielkonto' }}{% endif %}</span>
+    {% if t.note %}<span class="compact-booking-note-preview" title="{{ t.note }}">Notiz: {{ t.note }}</span>{% endif %}
    </span>
    <span class="compact-booking-amount {% if t.to_account_id %}booking-neutral{% elif t.amount < 0 %}expense{% else %}income{% endif %}">{{ (t.amount/divisor)|money(decimals) }} {{ symbol }}</span>
    <span class="compact-booking-chevron" aria-hidden="true"></span>

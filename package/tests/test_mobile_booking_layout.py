@@ -28,6 +28,19 @@ class MobileBookingLayoutTests(unittest.TestCase):
         self.assertIn(':is(#buchungen,.web-bookings-compact) .compact-booking.future-booking', colors)
         self.assertNotIn('<details class="compact-booking" open', template)
 
+    def test_notes_are_visible_on_collapsed_mobile_cards(self):
+        dashboard = (ROOT / 'templates' / 'dashboard.html').read_text(encoding='utf-8')
+        bookings = (ROOT / 'templates' / 'bookings.html').read_text(encoding='utf-8')
+        css = (ROOT / 'static' / 'mobile.css').read_text(encoding='utf-8')
+        for template in (dashboard, bookings):
+            # The note preview must be inside the summary, not just expanded details.
+            summary = template[template.index('<summary class="compact-booking-summary">'):template.index('</summary>')]
+            self.assertIn('{% if t.note %}<span class="compact-booking-note-preview" title="{{ t.note }}">Notiz: {{ t.note }}</span>{% endif %}', summary)
+            self.assertIn('class="compact-booking-note"', template)
+            self.assertIn('class="compact-booking-amount', summary)
+        self.assertIn(':is(#buchungen,.web-bookings-compact) .compact-booking-note-preview', css)
+        self.assertIn('-webkit-line-clamp:2', css)
+
     def test_desktop_action_buttons_share_dashboard_rules(self):
         booking = (ROOT / "templates" / "bookings.html").read_text(encoding="utf-8")
         dashboard = (ROOT / "templates" / "dashboard.html").read_text(encoding="utf-8")

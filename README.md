@@ -9,8 +9,12 @@
 
 **An independent, self-hosted personal-finance dashboard for Docker**, featuring transaction management, financial reporting, recurring transactions, an installable PWA, and import/export compatibility with [Financisto](https://github.com/dsolonenko/financisto) backups.
 
-**Official release v1.9.61:** [Download ZIP and checksum](https://github.com/renfie/financisto-dashboard/releases/latest) · [Release history](https://github.com/renfie/financisto-dashboard/releases).
+**Official release v1.9.62:** [Download ZIP and checksum](https://github.com/renfie/financisto-dashboard/releases/latest) · [Release history](https://github.com/renfie/financisto-dashboard/releases).
 
+
+## Release 1.9.62
+
+Both compact mobile transaction lists now show booking notes directly in the collapsed rows. Short notes are fully visible; long notes are clamped to two lines and remain available in expanded transaction details. Desktop tables and accounting data are unchanged.
 
 ## Release 1.9.61
 
