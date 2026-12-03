@@ -34,7 +34,8 @@ class MobileBookingLayoutTests(unittest.TestCase):
         css = (ROOT / 'static' / 'mobile.css').read_text(encoding='utf-8')
         for template in (dashboard, bookings):
             # The note preview must be inside the summary, not just expanded details.
-            summary = template[template.index('<summary class="compact-booking-summary">'):template.index('</summary>')]
+            start = template.index('<summary class="compact-booking-summary">')
+            summary = template[start:template.index('</summary>', start)]
             self.assertIn('{% if t.note %}<span class="compact-booking-note-preview" title="{{ t.note }}">Notiz: {{ t.note }}</span>{% endif %}', summary)
             self.assertIn('class="compact-booking-note"', template)
             self.assertIn('class="compact-booking-amount', summary)
