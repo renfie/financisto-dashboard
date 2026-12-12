@@ -10,8 +10,12 @@
 
 **Deutschsprachiges, selbst gehostetes Finanzdashboard für Docker** – mit Finanzberichten, Buchungsverwaltung, wiederkehrenden Buchungen, PWA und sicherem Import von [Financisto](https://github.com/dsolonenko/financisto)-Backups.
 
-**Offizielles Release v1.9.62:** [ZIP und Prüfsumme herunterladen](https://github.com/renfie/financisto-dashboard/releases/latest) · [Versionshistorie](https://github.com/renfie/financisto-dashboard/releases).
+**Offizielles Release v1.9.63:** [ZIP und Prüfsumme herunterladen](https://github.com/renfie/financisto-dashboard/releases/latest) · [Versionshistorie](https://github.com/renfie/financisto-dashboard/releases).
 
+
+## Release 1.9.63
+
+Beide mobilen Buchungslisten zeigen in den geschlossenen Karten gut erkennbare Kennzeichnungen für Einnahmen (grün), Ausgaben (rot), wiederkehrende Buchungen (goldfarben) und neutrale Sonderbuchungen. Die Desktop-Tabelle behält ihre Buchungsart-Badges; die Farbe für „Wiederkehrend“ wird angeglichen. Notizen und Beträge bleiben sichtbar, Finanzdaten und APIs unverändert.
 
 ## Release 1.9.62
 

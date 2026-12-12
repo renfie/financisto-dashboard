@@ -130,3 +130,9 @@ Includes Mobile API server recurring rules, complete monthly/history reports and
 
 The mobile dashboard and booking-entry history display transaction notes inside collapsed booking cards. Existing transactions, reports and API endpoints are unchanged.
 
+
+
+## Release 1.9.63 (2026-12-12)
+
+Mobile dashboard and booking-entry cards now display color-coded income, expense, recurring and special-transaction badges without expanding. Desktop recurring indicators use the same visual language. [Changelog](CHANGELOG.en.md).
+

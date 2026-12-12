@@ -1,3 +1,11 @@
+## 1.9.63 – Color-coded booking badges on mobile (2026-12-12)
+
+- Collapsed booking cards on the dashboard and booking-entry page now show clearly visible income (green), expense (red), and recurring (gold) badges.
+- Transfers, balance adjustments, pass-through and zero-amount postings retain neutral special-transaction labels rather than misleading income/expense badges.
+- Desktop tables retain their type indicators and use matching gold recurring status badges.
+- Existing note previews, transaction amounts, status colors, actions, and compact card layout remain unchanged.
+- Regression tests cover both mobile lists and transaction types. No changes to accounting data, schema, backups, or the Mobile API.
+
 ## 1.9.62 – Show notes in collapsed mobile booking cards (2026-12-03)
 
 - Display existing transaction notes directly in collapsed booking cards on the mobile dashboard and booking-entry page.

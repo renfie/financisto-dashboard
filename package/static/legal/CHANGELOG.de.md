@@ -1,3 +1,11 @@
+## 1.9.63 – Farbige Buchungskennzeichen auf Mobilgeräten (12.12.2026)
+
+- Die kompakten Buchungskarten auf der Startseite und unter „Buchungen erfassen“ zeigen Einnahmen (grün), Ausgaben (rot) und wiederkehrende Buchungen (goldfarben) direkt im eingeklappten Zustand als gut erkennbare Badges.
+- Umbuchungen, Saldoabgleiche, durchlaufende Posten und Nullbuchungen bleiben eindeutig als Sonderbuchungen gekennzeichnet, ohne irreführende Einnahme-/Ausgabe-Badges.
+- Die Desktop-Tabelle nutzt ihre bisherigen Typkennzeichnungen weiter; wiederkehrende Buchungen erhalten dort dieselbe goldfarbene Kennzeichnung.
+- Notizen, Beträge, bestehende Farbmarkierungen, Buchungsaktionen und die gemeinsame mobile Kartenanordnung bleiben erhalten.
+- Zusätzliche Regressionstests für beide Buchungslisten und die Kennzeichnung aller Buchungsarten. Keine Änderungen an Finanzdaten, Datenbankschema, Sicherungen oder Mobile-API.
+
 ## 1.9.62 – Notizen in mobilen Buchungskarten sichtbar (03.12.2026)
 
 - Vorhandene Buchungsnotizen werden auf der mobilen Startseite und unter „Buchungen erfassen“ bereits in der geschlossenen Buchungskarte angezeigt.

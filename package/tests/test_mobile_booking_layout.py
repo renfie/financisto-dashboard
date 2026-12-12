@@ -42,6 +42,29 @@ class MobileBookingLayoutTests(unittest.TestCase):
         self.assertIn(':is(#buchungen,.web-bookings-compact) .compact-booking-note-preview', css)
         self.assertIn('-webkit-line-clamp:2', css)
 
+    def test_booking_type_and_recurring_badges_on_both_mobile_lists(self):
+        dashboard = (ROOT / 'templates' / 'dashboard.html').read_text(encoding='utf-8')
+        bookings = (ROOT / 'templates' / 'bookings.html').read_text(encoding='utf-8')
+        mobile_css = (ROOT / 'static' / 'mobile.css').read_text(encoding='utf-8')
+        desktop_css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
+        for template in (dashboard, bookings):
+            start = template.index('<summary class="compact-booking-summary">')
+            summary = template[start:template.index('</summary>', start)]
+            self.assertIn('class="compact-booking-badges"', summary)
+            for css_class in ('booking-expense', 'booking-income', 'booking-neutral',
+                              'recurring-booking-badge', 'rule-matched-badge'):
+                self.assertIn(css_class, summary)
+            self.assertIn('t.amount < 0', summary)
+            self.assertIn('t.amount > 0', summary)
+            self.assertIn('t.to_account_id', summary)
+            self.assertIn('t.is_recurring', summary)
+            self.assertIn('t.is_rule_matched', summary)
+            self.assertIn('compact-booking-note-preview', summary)
+        self.assertIn('.compact-booking-badges{display:flex;', mobile_css)
+        self.assertIn('background:#f8f2de', desktop_css)
+        self.assertIn('booking-type booking-expense', dashboard)
+        self.assertIn('booking-type booking-expense', bookings)
+
     def test_desktop_action_buttons_share_dashboard_rules(self):
         booking = (ROOT / "templates" / "bookings.html").read_text(encoding="utf-8")
         dashboard = (ROOT / "templates" / "dashboard.html").read_text(encoding="utf-8")

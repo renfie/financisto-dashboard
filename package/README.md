@@ -362,3 +362,9 @@ Enthält die Mobile-API für wiederkehrende Serverregeln, vollständige Monats-/
 
 Die mobile Startseite und „Buchungen erfassen“ zeigen Notizen bereits im geschlossenen Buchungseintrag. Vorhandene Buchungen, Statistiken und API-Endpunkte bleiben unverändert.
 
+
+
+## Release 1.9.63 (12.12.2026)
+
+Die mobilen Buchungskarten auf der Startseite und unter „Buchungen erfassen“ zeigen Einnahmen, Ausgaben, Wiederholungen und Sonderbuchungen nun direkt durch farbige Badges an. Die vorhandenen Desktop-Kennzeichen wurden farblich vereinheitlicht. [Changelog](CHANGELOG.md).
+
