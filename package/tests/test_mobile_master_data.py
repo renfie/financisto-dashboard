@@ -115,7 +115,7 @@ class MobileMasterDataTests(unittest.TestCase):
         self.assertEqual(self.call('payee',{'title':'Verboten'})['status'],401)
         self.access='write';self.role='viewer'
         self.assertEqual(self.call('category',{'title':'Nein','kind':'expense'})['status'],401)
-        self.assertEqual(len(self.values('SELECT id FROM mobile_api_receipts')),2)
+        self.assertEqual(len(self.values('SELECT request_id FROM mobile_api_receipts')),2)
 
     def test_categories_hierarchy_and_parent_kind(self):
         child=self.call('category',{'title':'Obst','kind':'expense','parent_id':10})
@@ -136,7 +136,7 @@ class MobileMasterDataTests(unittest.TestCase):
         self.assertEqual(payee,self.call('payee',{'title':'Neue Person'},rid))
         self.assertEqual(self.call('payee',{'title':'Jemand anders'},rid)['status'],409)
         self.assertEqual(self.values("SELECT title FROM payees WHERE title='Neue Person'"),[('Neue Person',)])
-        self.assertEqual(len(self.values('SELECT id FROM mobile_api_receipts')),1)
+        self.assertEqual(len(self.values('SELECT request_id FROM mobile_api_receipts')),1)
         self.assertEqual(self.values('SELECT event FROM audit_events'),[('mobile_payees_created',)])
 
     def test_invalid_input_and_import_mode_cannot_write(self):
@@ -146,7 +146,7 @@ class MobileMasterDataTests(unittest.TestCase):
             for body in bodies:self.assertEqual(self.call(kind,body)['status'],400)
         with self.db() as db:db.execute("UPDATE meta SET value='import' WHERE key='finance_mode'")
         self.assertEqual(self.call('payee',{'title':'Nicht gespeichert'})['status'],409)
-        self.assertEqual(len(self.values('SELECT id FROM mobile_api_receipts')),0)
+        self.assertEqual(len(self.values('SELECT request_id FROM mobile_api_receipts')),0)
 
     def test_read_currency_and_category_no_auth_leak(self):
         currency=self.module['mobile_api_currencies']()['items']
