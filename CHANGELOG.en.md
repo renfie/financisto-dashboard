@@ -1,3 +1,12 @@
+## 1.9.62-dev.5 – Mobile API master-data creation (2026-12-13)
+
+- Add authenticated POST routes for creating accounts, categories (including children) and payees, plus GET currencies and nullable category `parent_id` for the Android UI.
+- Admin-only account creation; editor/admin category and payee creation using active write API keys, 2FA and authoritative web mode.
+- Transactional UUID idempotency receipts, duplicate checks and audit events for all master-data writes; no repeated writes on replay.
+- Accounts start at zero balance; existing balances, transactions, recurring rules, database schema and backups remain unchanged.
+- New optional `master_data_write: true` capability, bilingual documentation and regression tests.
+- Development branch only; deployment to the active Dashboard server is required before Android can use this API. Dashboard `main` is unchanged.
+
 ## 1.9.62-dev.4 – Account reconciliation through the Mobile API (2026-11-26)
 
 - New `POST /api/mobile/v1/accounts/{account_id}/reconcile` accepts actual and previously displayed balances as signed integer minor units with an optional note.

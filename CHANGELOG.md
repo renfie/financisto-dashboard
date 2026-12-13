@@ -1,3 +1,12 @@
+## 1.9.62-dev.5 – Stammdaten-Anlage für die Android-Mobile-API (13.12.2026)
+
+- Neue gesicherte POST-Endpunkte zur Anlage von Serverkonten, Kategorien inklusive Unterkategorien und Empfängern. Ergänzender GET-Endpunkt für vorhandene Währungen und `parent_id` für die Kategorienliste.
+- Kontenanlage ausschließlich für Administratoren, Kategorien/Empfänger für Admins und Editoren mit aktivem Write-Key, 2FA und führendem Web-Finanzmodus.
+- Idempotency-Key-UUID, SQLite-Transaktion, Audit und eindeutige Konfliktbehandlung für alle Schreibzugriffe; keine automatischen Mehrfachanlagen bei Wiederholungen.
+- Neue Konten starten mit 0 Saldo (anschließender Kontostandsabgleich separat). Keine Änderung an bestehenden Buchungen, Salden, Wiederholungsregeln, Datenbankschema oder Backupformat.
+- Capability `master_data_write: true`, vollständige deutsche/englische API-Dokumentation und neue Regressionstests.
+- Entwicklung auf `develop`; produktive Android-Nutzung erst nach Installation dieses Backend-Pakets. `main` des Dashboards unverändert.
+
 ## 1.9.62-dev.4 – Kontostandsabgleich über die Mobile-API (26.11.2026)
 
 - Neuer Endpunkt `POST /api/mobile/v1/accounts/{account_id}/reconcile` für tatsächlichen und erwarteten Ist-Kontostand in kleinsten Währungseinheiten sowie optionale Notiz.
