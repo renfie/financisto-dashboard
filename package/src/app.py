@@ -1550,6 +1550,92 @@ def mark_finance_edit(db, event, detail='', actor_id=None):
     audit(db, event, detail, actor_id=actor_id)
 
 
+
+
+class MasterDataConflict(ValueError):
+    """The requested account, category or payee already exists."""
+
+
+def _master_title(value, maximum):
+    if (not isinstance(value,str) or not value.strip() or
+            len(value.strip())>maximum or
+            any(ord(char)<32 or ord(char)==127 for char in value)):
+        raise ValueError(f'Name muss 1 bis {maximum} Zeichen ohne Steuerzeichen enthalten.')
+    return value.strip()
+
+
+def create_master_account(db, title, currency_code, opening_minor=0):
+    """Shared Web/Mobile account creation. Caller owns the write transaction and audit."""
+    title=_master_title(title,100)
+    if not isinstance(currency_code,str) or not re.fullmatch(r'[A-Za-z]{3}',currency_code):
+        raise ValueError('Ungültiger Währungscode.')
+    currency=db.execute('SELECT id,code FROM currencies WHERE code=? COLLATE NOCASE',
+                        (currency_code,)).fetchone()
+    if currency is None:
+        raise ValueError('Währung ist auf dem Server nicht vorhanden.')
+    if db.execute('SELECT 1 FROM accounts WHERE title=? COLLATE NOCASE',(title,)).fetchone():
+        raise MasterDataConflict('Kontoname existiert bereits.')
+    if type(opening_minor) is not int:
+        raise ValueError('Ungültiger Anfangssaldo.')
+    created=db.execute('INSERT INTO accounts(title,currency_id,kind) VALUES (?,?,?)',
+                       (title,currency['id'],'CASH'))
+    db.execute('''INSERT INTO account_snapshots(account_id,balance_minor,include_in_totals,is_active)
+                  VALUES (?,?,1,1)''',(created.lastrowid,opening_minor))
+    return created.lastrowid
+
+
+def _master_category_parents(db):
+    """Derive immediate parents from the existing nested-set category structure."""
+    rows=db.execute('SELECT id,lft,rgt FROM categories ORDER BY lft, rgt DESC').fetchall()
+    parents={}
+    stack=[]
+    for row in rows:
+        while stack and stack[-1]['rgt']<row['rgt']:
+            stack.pop()
+        parents[row['id']]=stack[-1]['id'] if stack else None
+        stack.append(row)
+    return parents
+
+
+def create_master_category(db, title, kind, parent_id=None):
+    """Shared Web/Mobile nested-set category insert; never replace the hierarchy."""
+    title=_master_title(title,100)
+    if kind not in ('expense','income'):
+        raise ValueError('Kategorieart muss expense oder income sein.')
+    kind_number=0 if kind=='expense' else 1
+    if parent_id is not None and (type(parent_id) is not int or parent_id<=0):
+        raise ValueError('Ungültige übergeordnete Kategorie.')
+    parent=None
+    if parent_id is not None:
+        parent=db.execute('SELECT id,kind,rgt FROM categories WHERE id=?',(parent_id,)).fetchone()
+        if parent is None:
+            raise ValueError('Übergeordnete Kategorie nicht gefunden.')
+        if int(parent['kind'])!=kind_number:
+            raise ValueError('Unterkategorie und Oberkategorie müssen dieselbe Art haben.')
+    parents=_master_category_parents(db)
+    for existing in db.execute('SELECT id,title,kind FROM categories WHERE kind=?',(kind_number,)):
+        if parents.get(existing['id'])==parent_id and existing['title'].casefold()==title.casefold():
+            raise MasterDataConflict('Kategorie existiert in dieser Ebene bereits.')
+    if parent is not None:
+        right=int(parent['rgt'])
+        db.execute('UPDATE categories SET rgt=rgt+2 WHERE rgt>=?',(right,))
+        db.execute('UPDATE categories SET lft=lft+2 WHERE lft>=?',(right,))
+        left=right
+    else:
+        left=int(db.execute('SELECT COALESCE(MAX(rgt),0) FROM categories').fetchone()[0])+1
+    cur=db.execute('INSERT INTO categories(title,lft,rgt,kind) VALUES (?,?,?,?)',
+                   (title,left,left+1,kind_number))
+    return cur.lastrowid
+
+
+def create_master_payee(db, title):
+    """Shared Web/Mobile payee insertion; existing payees must not be duplicated."""
+    title=_master_title(title,120)
+    if db.execute('SELECT 1 FROM payees WHERE title=? COLLATE NOCASE',(title,)).fetchone():
+        raise MasterDataConflict('Dieser Empfänger existiert bereits.')
+    return db.execute('INSERT INTO payees(title) VALUES (?)',(title,)).lastrowid
+
+
 def minor_amount(text, decimals=2):
     """No floating point and no silent rounding of customer-entered amounts."""
     value = (text or '').strip().replace(' ', '').replace(',', '.')
@@ -1931,7 +2017,7 @@ def settings_save_payee():
                     if not db.execute('UPDATE payees SET title=? WHERE id=?', (title, int(payee_id))).rowcount:
                         abort(404)
                 else:
-                    db.execute('INSERT INTO payees(title) VALUES (?)', (title,))
+                    create_master_payee(db,title)
                 mark_finance_edit(db, 'payee_saved', title)
             flash('Empfänger gespeichert.', 'success')
         except ValueError as exc:
@@ -1956,19 +2042,13 @@ def settings_save_category():
                 if not db.execute('UPDATE categories SET title=? WHERE id=?', (title,int(category_id))).rowcount:
                     abort(404)
             else:
-                if parent_id:
-                    parent = db.execute('SELECT * FROM categories WHERE id=?', (int(parent_id),)).fetchone()
-                    if not parent: raise ValueError('Übergeordnete Kategorie nicht gefunden.')
-                    right = parent['rgt']
-                    db.execute('UPDATE categories SET rgt=rgt+2 WHERE rgt>=?', (right,))
-                    db.execute('UPDATE categories SET lft=lft+2 WHERE lft>=?', (right,))
-                    kind = parent['kind']
-                    left, right = right, right+1
-                else:
-                    last = db.execute('SELECT MAX(rgt) FROM categories').fetchone()[0] or 0
-                    left, right, kind = last+1, last+2, 0
-                db.execute('INSERT INTO categories(title,lft,rgt,kind) VALUES (?,?,?,?)',
-                           (title,left,right,kind))
+                selected_parent=int(parent_id) if parent_id else None
+                parent=db.execute('SELECT kind FROM categories WHERE id=?',
+                                  (selected_parent,)).fetchone() if selected_parent else None
+                if selected_parent and parent is None:
+                    raise ValueError('Übergeordnete Kategorie nicht gefunden.')
+                selected_kind='income' if parent and int(parent['kind'])==1 else 'expense'
+                create_master_category(db,title,selected_kind,selected_parent)
             mark_finance_edit(db,'category_saved',title)
         flash('Kategorie gespeichert.', 'success')
     except (ValueError,sqlite3.Error) as exc:
@@ -1999,13 +2079,10 @@ def settings_save_account():
                     abort(404)
             else:
                 currency_id = int(request.form.get('currency_id',''))
-                currency = db.execute('SELECT decimals FROM currencies WHERE id=?',(currency_id,)).fetchone()
+                currency = db.execute('SELECT code,decimals FROM currencies WHERE id=?',(currency_id,)).fetchone()
                 if not currency: raise ValueError('Währung nicht gefunden.')
                 opening = opening_amount(request.form.get('opening_balance','0'), int(currency['decimals']))
-                cur = db.execute('INSERT INTO accounts(title,currency_id,kind) VALUES (?,?,?)',
-                                 (title,currency_id,'CASH'))
-                db.execute('''INSERT INTO account_snapshots(account_id,balance_minor,include_in_totals,is_active)
-                              VALUES (?,?,1,1)''', (cur.lastrowid,opening))
+                create_master_account(db,title,currency['code'],opening)
             mark_finance_edit(db,'account_saved',title)
         flash('Konto gespeichert.', 'success')
     except (ValueError,sqlite3.Error) as exc:
