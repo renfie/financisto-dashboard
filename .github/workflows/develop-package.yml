@@ -11,6 +11,9 @@ on:
       - 'package/src/monthly_reports.py'
       - 'package/tests/test_monthly_mobile_reports.py'
       - 'package/tests/test_mobile_reconciliation.py'
+      - 'package/tests/test_mobile_master_data.py'
+      - 'package/docs/MOBILE_MASTER_DATA_API.de.md'
+      - 'package/docs/MOBILE_MASTER_DATA_API.en.md'
       - 'package/docs/MOBILE_RECONCILIATION.de.md'
       - 'package/docs/MOBILE_RECONCILIATION.en.md'
       - 'package/docs/MOBILE_MONTHLY_REPORTS.de.md'
@@ -55,6 +58,10 @@ jobs:
           assert "'monthly_reports':True" in s
           assert "'history_highlights':True" in s
           assert "'account_reconciliation':True" in s
+          assert "'master_data_write':True" in s
+          assert 'def mobile_api_create_account():' in s
+          assert 'def mobile_api_create_category():' in s
+          assert 'def mobile_api_create_payee():' in s
           assert 'def reconcile_account_balance(' in s
           assert 'def mobile_api_reconcile_account(' in s
           assert Path('package/docs/MOBILE_RECURRING_API.de.md').is_file()

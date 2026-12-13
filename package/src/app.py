@@ -3648,7 +3648,7 @@ def mobile_api_capabilities():
                    'create_booking':True,'update_booking':True,'delete_booking':True,
                    'server_authoritative':True,'offline_conflict_merge':False,
                    'recurring_rules':True,'monthly_reports':True,'history_highlights':True,
-                   'account_reconciliation':True},
+                   'account_reconciliation':True,'master_data_write':True},
        'server_base_path':'/api/mobile/v1',
        'message':'Online-Servermodus verfügbar. Kein automatischer Import lokaler Android-Daten.'})
 
@@ -3786,14 +3786,27 @@ def mobile_api_reconcile_account(account_id):
         return _mobile_denied(500,'Kontostandsabgleich konnte nicht abgeschlossen werden.')
 
 
+@app.get('/api/mobile/v1/currencies')
+def mobile_api_currencies():
+    user,error=_mobile_require()
+    if error:return error
+    with get_db() as db:
+        rows=db.execute('SELECT code,symbol,decimals FROM currencies ORDER BY code COLLATE NOCASE').fetchall()
+    return _mobile_json_response({'items':[{'code':r['code'],'symbol':r['symbol'],
+        'decimals':int(r['decimals'])} for r in rows]})
+
+
 @app.get('/api/mobile/v1/categories')
 def mobile_api_categories():
     user,error=_mobile_require()
     if error:return error
     with get_db() as db:
-        rows=db.execute('SELECT id,title,kind FROM categories ORDER BY title COLLATE NOCASE').fetchall()
+        rows=db.execute("""SELECT c.id,c.title,c.kind,
+            (SELECT p.id FROM categories p WHERE p.lft<c.lft AND p.rgt>c.rgt
+             ORDER BY p.rgt-p.lft ASC LIMIT 1) AS parent_id
+            FROM categories c ORDER BY c.title COLLATE NOCASE""").fetchall()
     return _mobile_json_response({'items':[{'id':r['id'],'name':r['title'],
-        'kind':'expense' if r['kind']==0 else 'income'} for r in rows]})
+        'kind':'expense' if r['kind']==0 else 'income','parent_id':r['parent_id']} for r in rows]})
 
 
 @app.get('/api/mobile/v1/payees')
@@ -3900,6 +3913,111 @@ def _mobile_save_receipt(db,user,rid,operation,fingerprint,result):
     db.execute('''INSERT INTO mobile_api_receipts(key_id,request_id,operation,fingerprint,response_json,created_on)
                   VALUES(?,?,?,?,?,?)''',(user['key_id'],rid,operation,fingerprint,
                   _mobile_json.dumps(result,ensure_ascii=False),int(time.time())))
+
+
+# Explicit Mobile API management for SERVER master data, never Android-local data.
+# Existing transactions, categories and account balances are not recalculated here.
+# All writes use a UUID receipt inside one SQLite BEGIN IMMEDIATE transaction.
+def _mobile_create_master(resource):
+    user,error=_mobile_require(write=True)
+    if error:return error
+    if resource=='accounts' and user['role']!='admin':
+        return _mobile_denied(403,'Nur Administratoren dürfen Serverkonten anlegen.')
+    try:data,rid=_mobile_body_and_request_id()
+    except ValueError as exc:return _mobile_denied(400,str(exc))
+    if type(data) is not dict:
+        return _mobile_denied(400,'JSON-Objekt erforderlich.')
+
+    title=data.get('title')
+    length=120 if resource=='payees' else 100
+    if type(title) is not str or not title.strip() or len(title.strip())>length:
+        return _mobile_denied(400,'Name muss 1 bis %s Zeichen enthalten.'%length)
+    title=title.strip()
+    if resource=='accounts':
+        if set(data)!={'title','currency_code'}:
+            return _mobile_denied(400,'title und currency_code erforderlich. Startsaldo ist 0.')
+        code=data.get('currency_code')
+        if type(code) is not str or not re.fullmatch(r'[A-Z]{3}',code):
+            return _mobile_denied(400,'Gültiger ISO-Währungscode erforderlich.')
+    elif resource=='categories':
+        if set(data) not in ({'title','kind'},{'title','kind','parent_id'}):
+            return _mobile_denied(400,'title, kind und optional parent_id erforderlich.')
+        kind=data.get('kind')
+        parent_id=data.get('parent_id')
+        if kind not in ('expense','income') or (parent_id is not None and
+            (type(parent_id) is not int or parent_id<=0)):
+            return _mobile_denied(400,'Buchungsart oder übergeordnete Kategorie ungültig.')
+    elif resource=='payees':
+        if set(data)!={'title'}:
+            return _mobile_denied(400,'Nur title zulässig.')
+    else:
+        return _mobile_denied(404,'Unbekannte Stammdatenart.')
+
+    # Normalize whitespace BEFORE hashing: retries with the original payload
+    # are still stable and receipt contents cannot leak a different title.
+    try:
+        with get_db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if finance_setting(db,'finance_mode','import')!='web':
+                return _mobile_denied(409,'Web-Verwaltung ist nicht führend.')
+            previous,fingerprint=_mobile_receipt(db,user,rid,'master:'+resource,data)
+            if previous is not None:
+                return _mobile_json_response(previous,201)
+            if resource=='accounts':
+                if db.execute('SELECT 1 FROM accounts WHERE title=? COLLATE NOCASE',(title,)).fetchone():
+                    raise ValueError('Kontoname existiert bereits.')
+                currency=db.execute('SELECT id,decimals FROM currencies WHERE code=? COLLATE NOCASE',(code,)).fetchone()
+                if not currency:raise ValueError('Währung nicht vorhanden. Zunächst im Dashboard anlegen.')
+                cursor=db.execute('INSERT INTO accounts(title,currency_id,kind) VALUES (?,?,?)',
+                                  (title,currency['id'],'CASH'))
+                ident=cursor.lastrowid
+                db.execute('INSERT INTO account_snapshots(account_id,balance_minor,include_in_totals,is_active) VALUES (?,0,1,1)',(ident,))
+            elif resource=='categories':
+                flag=1 if kind=='income' else 0
+                parent_id=data.get('parent_id')
+                if parent_id is None:
+                    if db.execute('SELECT 1 FROM categories WHERE title=? COLLATE NOCASE AND kind=?',(title,flag)).fetchone():
+                        raise ValueError('Kategorie mit diesem Namen existiert bereits.')
+                else:
+                    parent=db.execute('SELECT id,kind,lft,rgt FROM categories WHERE id=?',(parent_id,)).fetchone()
+                    if not parent:raise ValueError('Übergeordnete Kategorie nicht vorhanden.')
+                    if int(parent['kind'])!=flag:raise ValueError('Unterkategorie und Oberkategorie müssen dieselbe Art haben.')
+                    existing=db.execute("""SELECT 1 FROM categories c WHERE c.title=? COLLATE NOCASE
+                         AND c.kind=? AND c.lft>? AND c.rgt<? AND NOT EXISTS (
+                           SELECT 1 FROM categories nested WHERE nested.lft>?
+                           AND nested.rgt<? AND nested.lft<c.lft AND nested.rgt>c.rgt)
+                         LIMIT 1""",(title,flag,parent['lft'],parent['rgt'],
+                                     parent['lft'],parent['rgt'])).fetchone()
+                    if existing:raise ValueError('Unterkategorie mit diesem Namen existiert bereits.')
+                ident=insert_category(db,title,flag,parent_id)
+            else:
+                if db.execute('SELECT 1 FROM payees WHERE title=? COLLATE NOCASE',(title,)).fetchone():
+                    raise ValueError('Empfänger existiert bereits.')
+                ident=db.execute('INSERT INTO payees(title) VALUES (?)',(title,)).lastrowid
+
+            mark_finance_edit(db,'mobile_'+resource+'_created',title,actor_id=user['user_id'])
+            result={'id':ident,'saved':True,'name':title}
+            _mobile_save_receipt(db,user,rid,'master:'+resource,fingerprint,result)
+        return _mobile_json_response(result,201)
+    except ValueError as exc:
+        return _mobile_denied(409,str(exc))
+    except sqlite3.Error:
+        return _mobile_denied(500,'Server-Stammdatensatz konnte nicht gespeichert werden.')
+
+
+@app.post('/api/mobile/v1/accounts')
+def mobile_api_create_account():
+    return _mobile_create_master('accounts')
+
+
+@app.post('/api/mobile/v1/categories')
+def mobile_api_create_category():
+    return _mobile_create_master('categories')
+
+
+@app.post('/api/mobile/v1/payees')
+def mobile_api_create_payee():
+    return _mobile_create_master('payees')
 
 
 @app.post('/api/mobile/v1/bookings')
