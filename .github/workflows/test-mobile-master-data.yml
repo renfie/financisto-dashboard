@@ -1,0 +1,24 @@
+name: Mobile master-data API checks
+
+on:
+  push:
+    branches:
+      - feature/mobile-master-data-1964
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source, scripts, existing and new tests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m compileall -q package/src
+          node --check package/static/app.js
+          bash -n update.sh
+          python3 -m unittest discover -s package/tests -p 'test_*.py' -v

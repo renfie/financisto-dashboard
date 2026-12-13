@@ -3725,7 +3725,7 @@ def mobile_api_capabilities():
                    'create_booking':True,'update_booking':True,'delete_booking':True,
                    'server_authoritative':True,'offline_conflict_merge':False,
                    'recurring_rules':True,'monthly_reports':True,'history_highlights':True,
-                   'account_reconciliation':True},
+                   'account_reconciliation':True,'master_data_write':True},
        'server_base_path':'/api/mobile/v1',
        'message':'Online-Servermodus verfügbar. Kein automatischer Import lokaler Android-Daten.'})
 
@@ -3869,8 +3869,10 @@ def mobile_api_categories():
     if error:return error
     with get_db() as db:
         rows=db.execute('SELECT id,title,kind FROM categories ORDER BY title COLLATE NOCASE').fetchall()
+        parents=_master_category_parents(db)
     return _mobile_json_response({'items':[{'id':r['id'],'name':r['title'],
-        'kind':'expense' if r['kind']==0 else 'income'} for r in rows]})
+        'kind':'expense' if r['kind']==0 else 'income',
+        'parent_id':parents.get(r['id'])} for r in rows]})
 
 
 @app.get('/api/mobile/v1/payees')
@@ -3880,6 +3882,93 @@ def mobile_api_payees():
     with get_db() as db:
         rows=db.execute('SELECT id,title FROM payees ORDER BY title COLLATE NOCASE').fetchall()
     return _mobile_json_response({'items':[{'id':r['id'],'name':r['title']} for r in rows]})
+
+
+
+@app.get('/api/mobile/v1/currencies')
+def mobile_api_currencies():
+    user,error=_mobile_require()
+    if error:return error
+    with get_db() as db:
+        rows=db.execute('SELECT code,symbol,decimals FROM currencies ORDER BY code COLLATE NOCASE').fetchall()
+    return _mobile_json_response({'items':[{'code':r['code'],'symbol':r['symbol'],
+         'decimals':int(r['decimals'])} for r in rows]})
+
+
+def _mobile_create_master_data(kind):
+    user,error=_mobile_require(write=True)
+    if error:return error
+    if kind=='account' and user['role']!='admin':
+        return _mobile_denied(403,'Nur Administratoren dürfen Konten anlegen.')
+    try:
+        data,rid=_mobile_body_and_request_id()
+        fields={'account':{'title','currency_code'},
+                'category':{'title','kind'},
+                'payee':{'title'}}
+        if kind=='category':
+            if set(data) not in (fields['category'],fields['category']|{'parent_id'}):
+                raise ValueError('Kategorie benötigt title, kind und optional parent_id.')
+        elif set(data)!=fields[kind]:
+            raise ValueError('Ungültige Stammdatenfelder.')
+        title=_master_title(data['title'],120 if kind=='payee' else 100)
+    except (ValueError,TypeError) as exc:
+        return _mobile_denied(400,str(exc))
+    try:
+        with get_db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if finance_setting(db,'finance_mode','import')!='web':
+                return _mobile_denied(409,'Web-Verwaltung ist nicht führend. Kein Schreibzugriff.')
+            # The saved receipt is checked first, before duplicate detection.
+            # A network retry therefore returns the original created object.
+            previous,fingerprint=_mobile_receipt(db,user,rid,'master_data_'+kind,data)
+            if previous is not None:
+                return _mobile_json_response(previous,201)
+            if kind=='account':
+                created_id=create_master_account(db,title,data['currency_code'])
+                currency=db.execute('''SELECT c.code,c.symbol,c.decimals
+                    FROM accounts a JOIN currencies c ON c.id=a.currency_id
+                    WHERE a.id=?''',(created_id,)).fetchone()
+                response={'id':created_id,'name':title,'title':title,
+                          'currency':currency['code'],'currency_code':currency['code'],
+                          'symbol':currency['symbol'],'decimals':int(currency['decimals']),
+                          'balance_minor':0,'active':True,'included_in_total':True}
+            elif kind=='category':
+                parent=data.get('parent_id')
+                if parent==0: parent=None
+                created_id=create_master_category(db,title,data['kind'],parent)
+                response={'id':created_id,'name':title,'title':title,
+                          'kind':data['kind'],'parent_id':parent}
+            else:
+                created_id=create_master_payee(db,title)
+                response={'id':created_id,'name':title,'title':title}
+            mark_finance_edit(db,'mobile_'+kind+'_created',title,actor_id=user['user_id'])
+            response['saved']=True
+            _mobile_save_receipt(db,user,rid,'master_data_'+kind,fingerprint,response)
+        return _mobile_json_response(response,201)
+    except MasterDataConflict as exc:
+        return _mobile_denied(409,str(exc))
+    except ValueError as exc:
+        # Conflicting idempotency key and malformed parameters are not a retry.
+        return _mobile_denied(409 if 'Idempotency-Key' in str(exc) else 400,str(exc))
+    except sqlite3.IntegrityError:
+        return _mobile_denied(409,'Stammdatensatz kann wegen eines Konflikts nicht angelegt werden.')
+    except sqlite3.Error:
+        return _mobile_denied(500,'Stammdaten konnten nicht gespeichert werden.')
+
+
+@app.post('/api/mobile/v1/accounts')
+def mobile_api_create_account():
+    return _mobile_create_master_data('account')
+
+
+@app.post('/api/mobile/v1/categories')
+def mobile_api_create_category():
+    return _mobile_create_master_data('category')
+
+
+@app.post('/api/mobile/v1/payees')
+def mobile_api_create_payee():
+    return _mobile_create_master_data('payee')
 
 
 @app.get('/api/mobile/v1/bookings')
