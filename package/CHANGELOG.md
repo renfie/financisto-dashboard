@@ -1,3 +1,13 @@
+## 1.9.64 – Mobile-API-Stammdatenverwaltung (13.12.2026)
+
+- Neue authentifizierte Mobile-API-Endpunkte: `GET /api/mobile/v1/currencies`, `POST /api/mobile/v1/accounts`, `POST /api/mobile/v1/categories` und `POST /api/mobile/v1/payees`.
+- Konten ausschließlich für Administratoren, Kategorien und Empfänger für Administratoren und Editoren; vorhandene API-Schreibschlüssel, 2FA und Finanzmodus `web` bleiben verpflichtend.
+- Neue Konten sind aktiv und starten mit Saldo 0 in einer bereits hinterlegten Währung. Kategorien einschließlich Unterkategorien verwenden weiterhin dieselbe Nested-Set-Verwaltung wie die Weboberfläche.
+- `GET /api/mobile/v1/categories` liefert rückwärtskompatibel zusätzlich `parent_id`; `features.master_data_write: true` wird in den Capabilities angeboten.
+- Serverseitige Eingabeprüfung und Duplikatschutz für Namen, Währungen und Kategoriearten; atomare UUID-Idempotenz über `mobile_api_receipts` und Audit-Protokollierung.
+- Automatisierte Tests für Leserechte, Admin-/Editorrechte, 2FA, Finanzmodus, Unterkategorien, Wiederholungen, Rollback und Gleichheit der Web-/API-Anlage.
+- Buchungen, Salden, Wiederholungsregeln, Datenbankschema, Sicherungsformate und sämtliche bisherigen Mobile-API-Endpunkte bleiben unverändert.
+
 ## 1.9.63 – Farbige Buchungskennzeichen auf Mobilgeräten (12.12.2026)
 
 - Die kompakten Buchungskarten auf der Startseite und unter „Buchungen erfassen“ zeigen Einnahmen (grün), Ausgaben (rot) und wiederkehrende Buchungen (goldfarben) direkt im eingeklappten Zustand als gut erkennbare Badges.

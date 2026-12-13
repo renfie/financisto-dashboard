@@ -1,3 +1,13 @@
+## 1.9.64 – Mobile API master-data management (2026-12-13)
+
+- Add authenticated `GET /api/mobile/v1/currencies`, `POST /api/mobile/v1/accounts`, `POST /api/mobile/v1/categories`, and `POST /api/mobile/v1/payees`.
+- Only administrators may create accounts; administrators/editors may create categories and payees. Existing Mobile API write keys, enabled 2FA, and authoritative `finance_mode=web` remain mandatory.
+- Newly created accounts are active with zero opening balance and an existing server currency. Category and subcategory creation uses the same nested-set hierarchy as the web UI.
+- Backward-compatible `parent_id` on category GET and new `features.master_data_write: true` capability.
+- Server-side validation, duplicate handling, atomic UUID idempotency receipts, and audit trail.
+- Automated tests cover read/write permissions, 2FA, Web mode, nested categories, retries, rollback and shared Web/API creation helpers.
+- No changes to existing bookings, balances, recurring rules, database schema, backups or existing Mobile API endpoints.
+
 ## 1.9.63 – Color-coded booking badges on mobile (2026-12-12)
 
 - Collapsed booking cards on the dashboard and booking-entry page now show clearly visible income (green), expense (red), and recurring (gold) badges.
