@@ -10,8 +10,12 @@
 
 **Deutschsprachiges, selbst gehostetes Finanzdashboard für Docker** – mit Finanzberichten, Buchungsverwaltung, wiederkehrenden Buchungen, PWA und sicherem Import von [Financisto](https://github.com/dsolonenko/financisto)-Backups.
 
-**Offizielles Release v1.9.63:** [ZIP und Prüfsumme herunterladen](https://github.com/renfie/financisto-dashboard/releases/latest) · [Versionshistorie](https://github.com/renfie/financisto-dashboard/releases).
+**Offizielles Release v1.9.64:** [ZIP und Prüfsumme herunterladen](https://github.com/renfie/financisto-dashboard/releases/latest) · [Versionshistorie](https://github.com/renfie/financisto-dashboard/releases).
 
+
+## Release 1.9.64
+
+Erweiterte Mobile-API-Stammdatenverwaltung: vorhandene Währungen abrufen, Konten mit Anfangssaldo 0 durch Administratoren sowie Kategorien, Unterkategorien und Empfänger durch Administratoren und Editoren anlegen. Schreibvorgänge erfordern die bisherigen 2FA-geschützten API-Schreibrechte, den Finanzmodus `web` und einen UUID-Idempotenzschlüssel. `GET /categories` liefert zusätzlich `parent_id`; `features.master_data_write` ist freigeschaltet. Buchungen, Kontostände, bisherige Endpunkte und Sicherungsformate bleiben erhalten. Siehe [Mobile-API Stammdaten](package/docs/MOBILE_MASTER_DATA.de.md).
 
 ## Release 1.9.63
 

@@ -1,4 +1,4 @@
-FieLanzen Dashboard 1.9.63 – Farbige Einnahme-, Ausgabe- und Wiederkehrend-Badges in beiden mobilen Buchungslisten und einheitliche Kennzeichnungen in der Desktopansicht.
+FieLanzen Dashboard 1.9.64 – Mobile-API-Stammdatenanlage für Konten, Kategorien, Unterkategorien und Empfänger mit 2FA, Schreibberechtigung und UUID-Idempotenz.
 Weitere Funktionen: CSV-Export und sortierbare Buchungslisten; farbige Kennzeichnung von Buchungsarten,
 Wiederholungen und Regelzuordnungen; heutige Kontostände mit Prognose für künftige Buchungen;
 tägliche SQLite- und Financisto-Sicherung einschließlich kompatibler Wiederholungsvorlagen;
@@ -6,8 +6,8 @@ versionierte Mobile-API mit dauerhaften, widerrufbaren Geräteschlüsseln und Wi
 Vollständige Änderungen: CHANGELOG.md und CHANGELOG.en.md. Weitergabe nach GNU GPL v2, siehe LICENSE und NOTICE.md.
  
 Update als Projektbesitzer ohne sudo aus /home/pi/docker-files:
-  unzip -o financisto-dashboard-v1.9.63.zip && \
-  ./financisto-release-1.9.63/update.sh /home/pi/docker-files/financisto-dashboard
+  unzip -o financisto-dashboard-v1.9.64.zip && \
+  ./financisto-release-1.9.64/update.sh /home/pi/docker-files/financisto-dashboard
 
 Direkter Wechsel von älteren Releases/Entwicklungsständen ohne Zwischenversion möglich.
 Bestehende Finanzdaten, Bind-Mounts, Einstellungen und Secrets bleiben erhalten.

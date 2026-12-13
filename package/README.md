@@ -368,3 +368,9 @@ Die mobile Startseite und „Buchungen erfassen“ zeigen Notizen bereits im ges
 
 Die mobilen Buchungskarten auf der Startseite und unter „Buchungen erfassen“ zeigen Einnahmen, Ausgaben, Wiederholungen und Sonderbuchungen nun direkt durch farbige Badges an. Die vorhandenen Desktop-Kennzeichen wurden farblich vereinheitlicht. [Changelog](CHANGELOG.md).
 
+
+
+## Release 1.9.64 (13.12.2026)
+
+Die Mobile-API unterstützt Stammdatenanlage für Konten, Kategorien, Unterkategorien und Empfänger sowie die Abfrage der Serverwährungen. Schreibzugriff erfordert 2FA, Schreib-API-Schlüssel, Rollenberechtigung, Finanzmodus `web` und UUID-Idempotenz; die Kategorienabfrage liefert zusätzlich `parent_id`. [API-Vertrag](docs/MOBILE_MASTER_DATA.de.md).
+

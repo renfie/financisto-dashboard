@@ -136,3 +136,9 @@ The mobile dashboard and booking-entry history display transaction notes inside 
 
 Mobile dashboard and booking-entry cards now display color-coded income, expense, recurring and special-transaction badges without expanding. Desktop recurring indicators use the same visual language. [Changelog](CHANGELOG.en.md).
 
+
+
+## Release 1.9.64 (2026-12-13)
+
+The Mobile API now supports creating accounts, categories, subcategories and payees, plus listing existing server currencies. Mutations require an authorized 2FA-enabled API write key, `finance_mode=web`, and UUID idempotency. Categories also expose `parent_id`. [API reference](docs/MOBILE_MASTER_DATA.en.md).
+
