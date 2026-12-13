@@ -225,6 +225,40 @@ class MasterDataMobileTests(unittest.TestCase):
         self.assertEqual(self.call('account',{'title':'Sperre','currency_code':'EUR'})['status'],409)
         self.assertEqual(self.call('payee',{'title':'Sperre'})['status'],409)
 
+    def test_web_and_mobile_use_identical_creation_helpers(self):
+        # The public Web paths must use the same insertion/validation functions.
+        web=self.ctx
+        self.request.form={'title':'Web-Sparkonto','id':'','currency_id':'1',
+                           'opening_balance':'0'}
+        self.assertIn('#stammdaten',web['settings_save_account']())
+        api_account=self.call('account',{'title':'API-Sparkonto','currency_code':'EUR'})
+        self.assertEqual(api_account['status'],201)
+        with self.db() as db:
+            rows=db.execute("""SELECT a.kind,a.currency_id,s.balance_minor,s.is_active,
+                               s.include_in_totals FROM accounts a
+                               JOIN account_snapshots s ON s.account_id=a.id
+                               WHERE a.title IN ('Web-Sparkonto','API-Sparkonto')
+                               ORDER BY a.title""").fetchall()
+            self.assertEqual(len(rows),2)
+            self.assertEqual(tuple(rows[0]),tuple(rows[1]))
+        self.request.form={'title':'Web-Empfänger','id':''}
+        self.assertIn('#stammdaten',web['settings_save_payee']())
+        api_payee=self.call('payee',{'title':'API-Empfänger'})
+        self.assertEqual(api_payee['status'],201)
+        with self.db() as db:
+            self.assertEqual(db.execute("""SELECT COUNT(*) FROM payees WHERE title
+                         IN ('Web-Empfänger','API-Empfänger')""").fetchone()[0],2)
+        self.request.form={'title':'Web-Unterkategorie','id':'','parent_id':'1'}
+        self.assertIn('#stammdaten',web['settings_save_category']())
+        api_category=self.call('category',{'title':'API-Unterkategorie',
+                                          'kind':'expense','parent_id':1})
+        self.assertEqual(api_category['status'],201)
+        items={r['name']:r for r in web['mobile_api_categories']()['items']}
+        self.assertEqual(items['Web-Unterkategorie']['parent_id'],1)
+        self.assertEqual(items['API-Unterkategorie']['parent_id'],1)
+        self.assertEqual(items['Web-Unterkategorie']['kind'],
+                         items['API-Unterkategorie']['kind'])
+
     def test_error_rolls_back_category_and_receipt(self):
         # A failed audit rolls back the nested-set updates and newly inserted row.
         before=self.snapshot()
