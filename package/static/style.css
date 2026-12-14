@@ -1185,3 +1185,47 @@ html[lang="en"] .dashboard-disclosure[open] .disclosure-state::after{content:"Co
 }
 @media(max-width:380px){#stammdaten .finance-master-item{gap:4px;padding:6px 5px}#stammdaten .finance-master-item .master-icon-button{width:30px!important;min-width:30px!important;flex-basis:30px!important}}
 @media print{#stammdaten .master-icon-button,#stammdaten .master-create-button{display:none!important}}
+
+/* 1.9.67: instant searches must also hide rows in mobile/grid layouts. */
+#buchungen .dashboard-desktop-ledger tr[hidden],
+#buchungen .dashboard-compact-ledger details[hidden],
+#web-bookings-section .web-bookings-desktop tr[hidden],
+#web-bookings-section .web-bookings-compact details[hidden],
+#web-bookings-section [hidden]{display:none!important}
+#web-bookings-section .booking-list-search{margin:12px 0 14px}
+#web-bookings-section .booking-list-search .finance-master-search-count{margin:5px 0 0}
+#web-bookings-section .booking-list-search input{min-width:0}
+#web-bookings-section .booking-list-search button{white-space:nowrap}
+@media(max-width:650px){
+ #web-bookings-section .booking-list-search .finance-master-search-row{display:flex;flex-wrap:nowrap}
+ #web-bookings-section .booking-list-search .finance-master-search-row input{flex:1 1 auto;min-width:0}
+ #web-bookings-section .booking-list-search .finance-master-search-row button{flex:0 0 auto}
+}
+
+/* 1.9.67: A5 uses the entire printable page; keep all categories and footer.
+   The browser's beforeprint handler applies extra zoom only if needed. */
+@page compact_a5{size:A5 portrait;margin:6mm}
+@media print{
+ .skip-to-content{display:none!important}
+ body:has(.compact-sheet),.app-shell:has(.compact-sheet),.app-main-column:has(.compact-sheet){
+  margin:0!important;padding:0!important;min-height:0!important;background:white!important
+ }
+ .container:has(.compact-sheet){width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+ .compact-sheet{
+  page:compact_a5;width:100%!important;max-width:none!important;
+  min-height:0!important;margin:0!important;padding:0!important;
+  border:0!important;box-shadow:none!important;
+  zoom:var(--a5-fit-zoom,1);
+ }
+ .compact-columns{column-count:3;column-gap:1.6mm;column-rule:0.5px solid #ccc}
+ .compact-category{margin:0 0 1mm!important;break-inside:avoid-column;page-break-inside:avoid}
+ .compact-category h2{font-size:6.5pt!important;line-height:1.12!important;padding:.5mm 0!important;margin-bottom:.3mm!important}
+ .compact-row{font-size:6.1pt!important;line-height:1.12!important;padding:.18mm 0!important}
+ .compact-row b{font-size:6.1pt!important}
+ .compact-header{padding-bottom:.8mm!important}
+ .compact-header h1{font-size:10pt!important}
+ .compact-totals{margin:1mm 0 1.5mm!important;gap:1mm!important}
+ .compact-totals>div{padding:.8mm 1mm!important}
+ .compact-totals b{font-size:8pt!important}
+ .compact-footer{margin:1.2mm 0 0!important;padding-top:.7mm!important;break-before:avoid;page-break-before:avoid}
+}
