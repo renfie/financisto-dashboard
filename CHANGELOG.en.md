@@ -1,3 +1,10 @@
+## 1.9.66 – Compact master-data management and API index (2026-12-14)
+
+- More space-efficient, responsive account, payee and category settings, preserving search and existing workflows.
+- Save, delete, activate/deactivate and search reset use accessible icon buttons with titles and screen-reader labels; create controls remain visible.
+- Central bilingual Mobile API index in `package/docs/MOBILE_API.md` documents available routes, authentication, usage examples and links to feature guides.
+- No changes to transactions, balances, permissions, API behavior, database schema or backups.
+
 ## 1.9.65 – Safely edit and delete master data (2026-12-14)
 
 - Add six Mobile API PUT/DELETE endpoints for accounts, categories and payees.
