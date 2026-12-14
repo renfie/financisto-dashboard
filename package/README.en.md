@@ -147,3 +147,9 @@ The Mobile API now supports creating accounts, categories, subcategories and pay
 ## Release 1.9.65 (2026-12-14)
 
 Revision-safe Mobile API editing/deletion of accounts, categories and payees with idempotent writes and safeguards for linked finance records. [API reference](docs/MOBILE_MASTER_DATA_EDIT.en.md).
+
+## Release 1.9.66 – Master-data UI and Mobile API
+
+Accounts, categories and payees now use a more compact responsive layout in settings. Save, delete, activate/deactivate and clear-search actions use accessible icon buttons; the existing search and workflows remain intact.
+
+The central [Mobile API index](docs/MOBILE_API.md) links to the existing feature references (master data, monthly reporting, recurring rules and account reconciliation). API contracts and financial data are unchanged.
