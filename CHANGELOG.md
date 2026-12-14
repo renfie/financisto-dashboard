@@ -1,3 +1,11 @@
+## 1.9.68 – Dashboard-Suche ohne Seiten-Neuladen (14.12.2026)
+
+- Die Buchungssuche auf der Dashboard-Hauptseite lädt beim Tippen nicht mehr die gesamte Seite neu. Die sichtbaren Einträge werden sofort im Browser gefiltert; eine verzögerte Hintergrundabfrage aktualisiert zusätzlich die vollständigen Suchergebnisse des gewählten Zeitraums.
+- Suchfeld, Cursorposition und Tastaturfokus bleiben bestehen. Die Ergebnisse, Trefferzahl, Sortierlinks, Seitensteuerung und der CSV-Export werden ohne Navigation auf den aktuellen Suchbegriff gebracht.
+- Schnellfolgende Anfragen werden abgebrochen, damit ältere Suchantworten keine neuere Eingabe überschreiben. Enter und „Suchen“ funktionieren ebenfalls ohne Seitenwechsel; „Zurücksetzen“ bleibt jederzeit verfügbar.
+- Bestätigungsdialoge für Buchungsaktionen funktionieren auch in dynamisch ersetzten Zeilen.
+- Keine Änderung an Buchungsdaten, Filtern außerhalb der Buchungsliste, Datenbank oder Mobile-API.
+
 ## 1.9.67 – Sofortsuche und einseitiger A5-Monatszettel (14.12.2026)
 
 - Dashboard-Schnellsuche: sofortige lokale Filterung der sichtbaren Buchungen bei jeder Eingabe, vollständige serverseitige Suche bereits 250 ms nach dem letzten Tastendruck statt nach vier Sekunden. Zeitraum, Sortierung, Pagination und serverseitige Suche über alle Buchungen bleiben verfügbar.
