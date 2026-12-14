@@ -10,8 +10,16 @@
 
 **Deutschsprachiges, selbst gehostetes Finanzdashboard für Docker** – mit Finanzberichten, Buchungsverwaltung, wiederkehrenden Buchungen, PWA und sicherem Import von [Financisto](https://github.com/dsolonenko/financisto)-Backups.
 
-**Offizielles Release v1.9.66:** [ZIP und Prüfsumme herunterladen](https://github.com/renfie/financisto-dashboard/releases/latest) · [Versionshistorie](https://github.com/renfie/financisto-dashboard/releases).
+**Offizielles Release v1.9.67:** [ZIP und Prüfsumme herunterladen](https://github.com/renfie/financisto-dashboard/releases/latest) · [Versionshistorie](https://github.com/renfie/financisto-dashboard/releases).
 
+
+## Release 1.9.67
+
+**Schnellsuche:** Auf der Dashboard-Hauptseite werden sichtbare Buchungen beim Tippen sofort gefiltert; die Suche im gesamten gewählten Zeitraum erfolgt automatisch nach 250 ms Tipp-Pause. Unter **Buchungen erfassen** filtert eine neue Sofortsuche die letzten 100 Web-Buchungen gleichzeitig in der Desktop-Tabelle und auf mobilen Karten, mit Trefferanzeige und Zurücksetzen.
+
+**A5-Monatszettel:** Der Druck wurde platzsparender eingerichtet und passt die Skalierung bei vielen Zeilen an. Der Sprunglink „Direkt zum Inhalt“ erscheint nicht mehr im Ausdruck. Für beste Ergebnisse in Chrome **A5, Hochformat, Skalierung 100 %** verwenden und zusätzliche Browser-Kopf-/Fußzeilen deaktivieren. Bei außergewöhnlich vielen Zeilen können physikalische Grenzen einer A5-Seite bleiben; der Druck schneidet Buchungen nicht absichtlich ab.
+
+Die vorhandenen älteren README-Beispielbilder zeigen weiterhin als solche gekennzeichnete Vorversionen. Die zwischenzeitlich generierten, optisch nicht originalgetreuen Dashboardbilder wurden **nicht** übernommen.
 
 ## Release 1.9.66
 
