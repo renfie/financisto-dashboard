@@ -162,3 +162,9 @@ The central [Mobile API index](docs/MOBILE_API.md) links to the existing feature
 
 The existing, explicitly labeled older sample images remain in the README. Generated designs that do not faithfully match the app have **not** been committed.
 
+## Release 1.9.68
+
+**Uninterrupted dashboard quick search:** Displayed bookings filter immediately as you type. All matching transactions within the selected period are retrieved in the background without reloading the page. Keyboard focus and caret stay in the search box; counts, pagination, sorting and CSV export are updated. Enter, Search and Reset also avoid full-page navigation.
+
+The existing booking-entry, master-data management and A5 monthly-sheet features remain unchanged.
+
