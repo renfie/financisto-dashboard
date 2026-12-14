@@ -1,3 +1,11 @@
+## 1.9.67 – Sofortsuche und einseitiger A5-Monatszettel (14.12.2026)
+
+- Dashboard-Schnellsuche: sofortige lokale Filterung der sichtbaren Buchungen bei jeder Eingabe, vollständige serverseitige Suche bereits 250 ms nach dem letzten Tastendruck statt nach vier Sekunden. Zeitraum, Sortierung, Pagination und serverseitige Suche über alle Buchungen bleiben verfügbar.
+- Auf „Buchungen erfassen“ gibt es jetzt oberhalb der letzten 100 Web-Buchungen dieselbe unmittelbare Freitextsuche nach Empfänger, Kategorie, Konto, Notiz und weiteren angezeigten Feldern; Desktop-Tabelle und mobile Karten werden synchron gefiltert, inklusive Trefferzahl und Zurücksetzen.
+- A5-Monatszettel: kompaktere Druckabstände und automatische Anpassung der Druckgröße bei vielen Zeilen; Daten und Kategorien bleiben vollständig erhalten, statt abgeschnitten zu werden. Die sichtbare Schaltfläche „Direkt zum Inhalt“ wird in der Druck-/PDF-Ansicht ausgeblendet.
+- Deutsch-/englischsprachige README-Dateien und Regressionstests aktualisiert. Keine Änderungen an gespeicherten Finanzdaten, Datenbankschema, Backupformat oder Mobile-API.
+- Für die README werden bewusst keine frei erfundenen Oberflächen-Screenshots verwendet; vorhandene ältere Demobilder bleiben als ältere Beispiele gekennzeichnet.
+
 ## 1.9.66 – Kompakte Stammdatenverwaltung und API-Übersicht (14.12.2026)
 
 - Konten, Empfänger und Kategorien in den Einstellungen platzsparender und responsiv dargestellt; Suchfelder und bestehende Verwaltung bleiben erhalten.
