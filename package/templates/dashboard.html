@@ -112,8 +112,9 @@
     <div class="quick-filter-row">
      <input id="quick-filter" name="quick" type="search" value="{{ quick }}" placeholder="Empfänger, Kategorie, Konto, Notiz …" autocomplete="off" aria-label="Buchungen durchsuchen">
      <button type="submit" class="primary">Suchen</button>
-     {% if quick %}<a class="button secondary" href="{{ link(quick='',page=1) }}">Zurücksetzen</a>{% endif %}
+     <button id="quick-filter-reset" type="button" class="secondary" {% if not quick %}hidden{% endif %}>Zurücksetzen</button>
     </div>
+    <p id="quick-filter-status" class="quick-filter-status sr-only" role="status" aria-live="polite"></p>
    </form>
    <a class="ledger-advanced-link" href="#filter-form" title="Monats-, Konto- und Kategoriefilter">Erweitert</a>
   </div>
