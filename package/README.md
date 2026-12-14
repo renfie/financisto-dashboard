@@ -394,3 +394,9 @@ Die zentrale [Mobile-API-Übersicht](docs/MOBILE_API.md) verlinkt alle vorhanden
 
 Die vorhandenen älteren README-Beispielbilder zeigen weiterhin als solche gekennzeichnete Vorversionen. Die zwischenzeitlich generierten, optisch nicht originalgetreuen Dashboardbilder wurden **nicht** übernommen.
 
+## Release 1.9.68
+
+**Dashboard-Schnellsuche ohne Unterbrechung:** Die sichtbaren Buchungen werden sofort während der Eingabe gefiltert. Nach kurzer Tipp-Pause werden alle Treffer des ausgewählten Zeitraums im Hintergrund geladen, ohne die Seite neu aufzubauen. Suchfeld und Cursor bleiben an ihrer Position; Trefferzahl, Seitennavigation, Sortierung und CSV-Verweis werden aktualisiert. Auch Enter, „Suchen“ und „Zurücksetzen“ arbeiten ohne Seitenwechsel.
+
+Die bisherigen Funktionen der Buchungsseite, Stammdatenverwaltung und des A5-Monatszettels bleiben unverändert.
+
