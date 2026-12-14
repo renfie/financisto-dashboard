@@ -168,3 +168,9 @@ The original recurring dates, execution history, past postings, balances, export
 ## Mobile API account reconciliation
 
 `POST /api/mobile/v1/accounts/{account_id}/reconcile` reuses the same transactional reconciliation helper as the web UI. Requires Bearer write key, admin/editor role, authoritative `finance_mode=web` and UUID `Idempotency-Key`. Request fields are signed integer `actual_balance_minor`, `expected_balance_minor` and `note` (up to 500 characters). Stale balances return `409 Conflict` without posting; zero changes create no booking. Special adjustment categories remain excluded from regular income/expense reports. Capability: `account_reconciliation: true`. On an uncertain reply, retry only with the same idempotency key and payload. [API reference](package/docs/MOBILE_RECONCILIATION.en.md).
+
+## Release 1.9.66 – Master-data UI and Mobile API
+
+Accounts, categories and payees now use a more compact responsive layout in settings. Save, delete, activate/deactivate and clear-search actions use accessible icon buttons; the existing search and workflows remain intact.
+
+The central [Mobile API index](package/docs/MOBILE_API.md) links to the existing feature references (master data, monthly reporting, recurring rules and account reconciliation). API contracts and financial data are unchanged.
