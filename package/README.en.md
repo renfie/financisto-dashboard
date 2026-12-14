@@ -34,10 +34,10 @@ Do not install over an existing project directory or copy the release's `package
 Extract a newer release into **a different directory** from the production installation. Run the updater as the normal user who owns the existing project:
 
 ```bash
-/path/to/financisto-release-1.9.40/update.sh /path/to/existing/financisto-dashboard
+/path/to/financisto-release-1.9.67/update.sh /path/to/existing/financisto-dashboard
 ```
 
-A direct upgrade from v1.9.35 to v1.9.38 is supported: no intermediate version is required. The updater checks the directory structure, Docker access, file ownership and Python syntax before making changes. It backs up the prior source and uses SQLite's online backup API to create a consistent database snapshot. Configuration is preserved in the host's `.env` and secrets remain on the host.
+Existing installations can be updated with the current release archive without reinstalling the dashboard. The updater checks the directory structure, Docker access, file ownership and Python syntax before making changes. It backs up the prior source and uses SQLite's online backup API to create a consistent database snapshot. Configuration is preserved in the host's `.env` and secrets remain on the host.
 
 The user-facing `.env` values such as `SITE_HOST`, `SITE_ADDRESSES`, `APP_TITLE`, `APP_SUBTITLE` and `APP_FOOTER` are retained when updating. Repository example hostnames (`finance.example.org`) are placeholders only and must be replaced for a **new installation**.
 
@@ -153,3 +153,12 @@ Revision-safe Mobile API editing/deletion of accounts, categories and payees wit
 Accounts, categories and payees now use a more compact responsive layout in settings. Save, delete, activate/deactivate and clear-search actions use accessible icon buttons; the existing search and workflows remain intact.
 
 The central [Mobile API index](docs/MOBILE_API.md) links to the existing feature references (master data, monthly reporting, recurring rules and account reconciliation). API contracts and financial data are unchanged.
+
+## Release 1.9.67
+
+**Instant search:** Dashboard entries are filtered locally as you type; the server-wide query across the selected period follows after a 250 ms typing pause. **Enter bookings** now offers immediate filtering of the latest 100 web bookings in both desktop tables and mobile cards, with a match count and reset action.
+
+**A5 monthly sheet:** Tighter print spacing and a dynamic print scale help the complete sheet fit on one page. The “Skip to content” link is excluded from printing. In Chrome, select **A5 portrait, 100% scale**, and disable extra browser headers and footers. Exceptionally long records may exceed the physical limits of A5; records are never intentionally cropped.
+
+The existing, explicitly labeled older sample images remain in the README. Generated designs that do not faithfully match the app have **not** been committed.
+
