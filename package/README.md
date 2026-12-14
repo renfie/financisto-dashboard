@@ -374,3 +374,8 @@ Die mobilen Buchungskarten auf der Startseite und unter „Buchungen erfassen“
 
 Die Mobile-API unterstützt Stammdatenanlage für Konten, Kategorien, Unterkategorien und Empfänger sowie die Abfrage der Serverwährungen. Schreibzugriff erfordert 2FA, Schreib-API-Schlüssel, Rollenberechtigung, Finanzmodus `web` und UUID-Idempotenz; die Kategorienabfrage liefert zusätzlich `parent_id`. [API-Vertrag](docs/MOBILE_MASTER_DATA.de.md).
 
+
+
+## Release 1.9.65 (14.12.2026)
+
+Sicheres Bearbeiten und Löschen serverseitiger Konten, Kategorien und Empfänger, mit Revisionsprüfung, Idempotenz, Benutzerrechten und Schutz vorhandener Buchungen. [API-Vertrag](docs/MOBILE_MASTER_DATA_EDIT.de.md).

@@ -10,10 +10,13 @@ import tempfile
 import time
 import unittest
 import uuid
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 SOURCE=Path(__file__).resolve().parents[1]/'src'/'app.py'
+sys.path.insert(0,str(SOURCE.parent))
+from master_edit import revision as master_revision
 NAMES={
     '_master_title','_master_category_parents',
     'create_master_account','create_master_category','create_master_payee',
@@ -83,7 +86,7 @@ class MasterDataMobileTests(unittest.TestCase):
         self.payload={}
         self.request=SimpleNamespace(
             headers={},form={},get_json=lambda silent=True:self.payload)
-        self.ctx.update(request=self.request,get_db=self.db,
+        self.ctx.update(request=self.request,get_db=self.db, master_revision=master_revision,
             finance_setting=lambda db,key,default='': (
                 db.execute('SELECT value FROM meta WHERE key=?',(key,)).fetchone() or (default,))[0],
             _mobile_require=self.authorize,

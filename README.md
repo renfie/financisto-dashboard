@@ -9,8 +9,12 @@
 
 **An independent, self-hosted personal-finance dashboard for Docker**, featuring transaction management, financial reporting, recurring transactions, an installable PWA, and import/export compatibility with [Financisto](https://github.com/dsolonenko/financisto) backups.
 
-**Official release v1.9.64:** [Download ZIP and checksum](https://github.com/renfie/financisto-dashboard/releases/latest) · [Release history](https://github.com/renfie/financisto-dashboard/releases).
+**Official release v1.9.65:** [Download ZIP and checksum](https://github.com/renfie/financisto-dashboard/releases/latest) · [Release history](https://github.com/renfie/financisto-dashboard/releases).
 
+
+## Release 1.9.65
+
+The Mobile API now supports revision-safe editing and deletion of accounts, categories and payees, with UUID idempotency, 2FA authorization and protection for balances, nested categories and referenced transactions. Existing GET lists add `revision`. See [the Mobile master-data editing reference](package/docs/MOBILE_MASTER_DATA_EDIT.en.md).
 
 ## Release 1.9.64
 
