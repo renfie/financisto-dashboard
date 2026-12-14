@@ -8,7 +8,7 @@ Der Linux-Projektbenutzer (egal wie er heißt) muss sein Verzeichnis besitzen, d
 
 ```
 mkdir -p ~/docker-files/financisto-dashboard
-cp -R ./financisto-release-1.9.7/package/. ~/docker-files/financisto-dashboard/
+cp -R ./financisto-release-1.9.67/package/. ~/docker-files/financisto-dashboard/
 cd ~/docker-files/financisto-dashboard
 ./install.sh
 ```
@@ -16,7 +16,7 @@ cd ~/docker-files/financisto-dashboard
 Bestehende Installation aktualisieren:
 
 ```
-cd ~/docker-files/financisto-release-1.9.7
+cd ~/docker-files/financisto-release-1.9.67
 ./update.sh
 ```
 
@@ -385,3 +385,12 @@ Sicheres Bearbeiten und Löschen serverseitiger Konten, Kategorien und Empfänge
 Die Einstellungen zeigen Konten, Empfänger und Kategorien jetzt in einer kompakteren, responsiven Ansicht. Symbole für Speichern, Löschen, Konto aktivieren/deaktivieren und das Zurücksetzen der Suche besitzen für Barrierefreiheit eine eindeutige Beschriftung. Die Suche und bisherigen Bearbeitungsfunktionen bleiben erhalten.
 
 Die zentrale [Mobile-API-Übersicht](docs/MOBILE_API.md) verlinkt alle vorhandenen Detailreferenzen (Stammdaten, monatliche Berichte, wiederkehrende Regeln, Kontostandsabgleich). Es wurden keine API-Verträge oder Finanzdaten verändert.
+
+## Release 1.9.67 – Sofortsuche und A5-Druck
+
+**Schnellsuche:** Auf der Dashboard-Hauptseite werden sichtbare Buchungen beim Tippen sofort gefiltert; die Suche im gesamten gewählten Zeitraum erfolgt automatisch nach 250 ms Tipp-Pause. Unter **Buchungen erfassen** filtert eine neue Sofortsuche die letzten 100 Web-Buchungen gleichzeitig in der Desktop-Tabelle und auf mobilen Karten, mit Trefferanzeige und Zurücksetzen.
+
+**A5-Monatszettel:** Der Druck wurde platzsparender eingerichtet und passt die Skalierung bei vielen Zeilen an. Der Sprunglink „Direkt zum Inhalt“ erscheint nicht mehr im Ausdruck. Für beste Ergebnisse in Chrome **A5, Hochformat, Skalierung 100 %** verwenden und zusätzliche Browser-Kopf-/Fußzeilen deaktivieren. Bei außergewöhnlich vielen Zeilen können physikalische Grenzen einer A5-Seite bleiben; der Druck schneidet Buchungen nicht absichtlich ab.
+
+Die vorhandenen älteren README-Beispielbilder zeigen weiterhin als solche gekennzeichnete Vorversionen. Die zwischenzeitlich generierten, optisch nicht originalgetreuen Dashboardbilder wurden **nicht** übernommen.
+
