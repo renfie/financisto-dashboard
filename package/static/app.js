@@ -29,14 +29,29 @@
   const input = document.getElementById('quick-filter');
   if (!input) return;
   let pending;
+  // Filter the currently rendered rows on every keystroke; the short server
+  // refresh then searches *all* bookings in the selected period (not just
+  // the current page). The in-browser preview never changes stored data.
+  const normalize = value => String(value || '').normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('de-DE').trim();
+  const rendered = [
+    ...document.querySelectorAll('#buchungen .dashboard-desktop-ledger tbody tr.mobile-booking-card'),
+    ...document.querySelectorAll('#buchungen .dashboard-compact-ledger details.compact-booking')
+  ].map(row => ({row, text: normalize(row.textContent)}));
+  function previewQuick() {
+    const term = normalize(input.value);
+    for (const entry of rendered) entry.row.hidden = Boolean(term && !entry.text.includes(term));
+  }
   function submitQuick() {
     // Ensure all searches start on page 1 and show the table, not the top of the page.
     safeSession.setItem('financisto-quick-focus', '1');
     quick.submit();
   }
   input.addEventListener('input', () => {
+    previewQuick();
     clearTimeout(pending);
-    pending = setTimeout(submitQuick, 4000); // Four seconds after the last keystroke; Search/Enter submits immediately.
+    // Server-wide search after a short typing pause; immediate local results.
+    pending = setTimeout(submitQuick, 250);
   });
   quick.addEventListener('submit', () => {
     clearTimeout(pending);
@@ -868,4 +883,66 @@
   window.visualViewport?.addEventListener('scroll',position,{passive:true});
   form.addEventListener('submit', () => {sync();close();});
   sync();
+})();
+
+/* 1.9.67: instant booking-list search, matching the settings master-data filters. */
+(function () {
+  const section = document.getElementById('web-bookings-section');
+  if (!section) return;
+  const input = document.getElementById('booking-list-search');
+  const clear = document.getElementById('booking-list-search-clear');
+  const count = document.getElementById('booking-list-search-count');
+  const empty = document.getElementById('booking-list-search-empty');
+  if (!input || !clear || !count || !empty) return;
+  const normalize = value => String(value || '').normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('de-DE').trim();
+  const desktop = Array.from(section.querySelectorAll('.web-bookings-desktop tbody tr.mobile-booking-card'));
+  const mobile = Array.from(section.querySelectorAll('.web-bookings-compact details.compact-booking'));
+  const indexed = [desktop, mobile].map(list => list.map(row => ({row, text: normalize(row.textContent)})));
+  const total = desktop.length;
+  const english = document.documentElement.lang === 'en';
+  function apply() {
+    const term = normalize(input.value);
+    let shown = 0;
+    for (let group = 0; group < indexed.length; group++) {
+      let matches = 0;
+      for (const entry of indexed[group]) {
+        const match = !term || entry.text.includes(term);
+        entry.row.hidden = !match;
+        if (match) matches++;
+      }
+      if (group === 0) shown = matches;
+    }
+    count.textContent = term
+      ? (english ? `${shown} of ${total} bookings shown` : `${shown} von ${total} Buchungen angezeigt`)
+      : (english ? `${total} bookings` : `${total} Buchungen insgesamt`);
+    clear.hidden = !input.value;
+    empty.hidden = shown > 0 || total === 0;
+  }
+  input.addEventListener('input', apply);
+  input.addEventListener('search', apply);
+  clear.addEventListener('click', () => { input.value = ''; apply(); input.focus(); });
+  apply();
+})();
+
+/* 1.9.67: fit the complete A5 household sheet without clipping categories. */
+(function () {
+  const sheet = document.querySelector('.compact-sheet');
+  if (!sheet) return;
+  const printMedia = window.matchMedia('print');
+  function fitA5() {
+    // Reserve room for printer-specific header/footer margins; Chrome
+    // measures the multi-column layout after print media CSS is applied.
+    sheet.style.setProperty('--a5-fit-zoom', '1');
+    const limitPx = 188 * 96 / 25.4;
+    for (let scale = 1; scale >= .55; scale -= .05) {
+      sheet.style.setProperty('--a5-fit-zoom', scale.toFixed(2));
+      if (sheet.getBoundingClientRect().height <= limitPx) break;
+    }
+  }
+  window.addEventListener('beforeprint', fitA5);
+  printMedia.addEventListener?.('change', event => {
+    if (event.matches) fitA5();
+  });
+  window.addEventListener('afterprint', () => sheet.style.removeProperty('--a5-fit-zoom'));
 })();
