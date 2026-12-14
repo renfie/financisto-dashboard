@@ -1,3 +1,14 @@
+## 1.9.65 – Stammdaten bearbeiten und sicher löschen (14.12.2026)
+
+- Sechs Mobile-API-Endpunkte für PUT/DELETE auf Konten, Kategorien und Empfängern ergänzt.
+- Vorhandene GET-Listen liefern zusätzliche 32-stellige `revision`-Kennungen; unveränderte ältere Felder.
+- Schreibberechtigung, 2FA, Finanzmodus `web`, aktuelle `If-Match`-Revision und UUID-`Idempotency-Key` für alle Änderungen.
+- Konten ausschließlich durch Administratoren; Kategorien und Empfänger auch durch berechtigte Editoren.
+- Benutzte Stammdaten, wiederkehrende Regeln, Standardzuordnungen, geschützte Sonderkategorien, Kategoriehierarchien und Konten mit Restguthaben bleiben vor Löschung geschützt.
+- Kontowährung und Kategorieart beziehungsweise Elternzuordnung werden beim Bearbeiten nicht unbemerkt geändert. Finanzbuchungen, Salden, Sicherungen und Datenbankschema bleiben erhalten.
+- Gemeinsame Web-/Mobile-Helfer, atomare Audit- und Idempotenzquittungen, neue Regressionstests.
+- Neue Capability `features.master_data_edit_delete: true`; alle bisherigen Features bleiben erhalten.
+
 ## 1.9.64 – Mobile-API-Stammdatenverwaltung (13.12.2026)
 
 - Neue authentifizierte Mobile-API-Endpunkte: `GET /api/mobile/v1/currencies`, `POST /api/mobile/v1/accounts`, `POST /api/mobile/v1/categories` und `POST /api/mobile/v1/payees`.

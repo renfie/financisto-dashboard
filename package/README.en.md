@@ -142,3 +142,8 @@ Mobile dashboard and booking-entry cards now display color-coded income, expense
 
 The Mobile API now supports creating accounts, categories, subcategories and payees, plus listing existing server currencies. Mutations require an authorized 2FA-enabled API write key, `finance_mode=web`, and UUID idempotency. Categories also expose `parent_id`. [API reference](docs/MOBILE_MASTER_DATA.en.md).
 
+
+
+## Release 1.9.65 (2026-12-14)
+
+Revision-safe Mobile API editing/deletion of accounts, categories and payees with idempotent writes and safeguards for linked finance records. [API reference](docs/MOBILE_MASTER_DATA_EDIT.en.md).

@@ -1,3 +1,14 @@
+## 1.9.65 – Safely edit and delete master data (2026-12-14)
+
+- Add six Mobile API PUT/DELETE endpoints for accounts, categories and payees.
+- Existing GET lists add 32-character `revision` hashes while preserving old response fields.
+- Mutations require authorized 2FA, `finance_mode=web`, current `If-Match` and UUID `Idempotency-Key`.
+- Account changes are administrators-only; authorized editors can manage categories and payees.
+- Protect referenced master records, recurring rules, default settings, special categories, nested hierarchies and nonzero-balance accounts from deletion.
+- Account currencies, category kinds and parents cannot silently change; existing transactions, balances, backups and schema remain unchanged.
+- Shared Web/Mobile helpers, atomic audit and replay receipts, and regression tests.
+- New `features.master_data_edit_delete: true` capability with all existing features preserved.
+
 ## 1.9.64 – Mobile API master-data management (2026-12-13)
 
 - Add authenticated `GET /api/mobile/v1/currencies`, `POST /api/mobile/v1/accounts`, `POST /api/mobile/v1/categories`, and `POST /api/mobile/v1/payees`.
