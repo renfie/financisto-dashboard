@@ -1,3 +1,11 @@
+## 1.9.67 – Instant booking search and single-page A5 print (2026-12-14)
+
+- Dashboard quick search instantly filters currently displayed transactions on every keystroke, followed by server-wide search after a 250 ms typing pause (previously four seconds); existing period, sort and pagination options remain available.
+- The booking-entry page now has the same instant free-text search above the latest 100 web bookings, simultaneously filtering desktop rows and mobile cards with a result count and reset action.
+- A5 monthly sheet: tighter print spacing and a dynamic print scale to fit more entries on one page without silently dropping records; the “Skip to content” link is hidden in print/PDF.
+- Updated German/English README guides and regression tests; financial data, database schema, backup formats and Mobile API contracts are unchanged.
+- Unverified generated UI imagery is not represented as a real screenshot. Existing older sample images remain identified as such.
+
 ## 1.9.66 – Compact master-data management and API index (2026-12-14)
 
 - More space-efficient, responsive account, payee and category settings, preserving search and existing workflows.
