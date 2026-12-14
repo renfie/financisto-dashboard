@@ -1151,3 +1151,37 @@ html[lang="en"] .dashboard-disclosure[open] .disclosure-state::after{content:"Co
     display:inline-flex;vertical-align:middle;margin:0;flex:0 0 auto;
   }
 }
+
+/* 1.9.66: space-efficient, accessible master-data actions. */
+#stammdaten .finance-master-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:8px;margin:12px 0}
+#stammdaten .finance-master-item{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;padding:7px 9px;border-radius:9px;background:var(--card-bg,#fff)}
+#stammdaten .finance-master-item form:first-of-type{display:flex;flex:1 1 auto;min-width:0;align-items:center;gap:7px;flex-wrap:nowrap}
+#stammdaten .finance-master-item form:first-of-type input{flex:1 1 auto;min-width:0;width:100%;margin:0}
+#stammdaten .finance-master-item form:first-of-type label.small{flex:0 1 43%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
+#stammdaten .finance-master-item>form:not(:first-of-type){flex:0 0 auto;margin:0}
+#stammdaten .finance-master-item .master-icon-button,
+#stammdaten .finance-master-search-row .master-icon-button{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 34px!important;width:34px!important;height:34px!important;min-height:34px!important;min-width:34px!important;padding:5px!important;border-radius:8px;line-height:1}
+#stammdaten .master-icon-button svg,#stammdaten .master-create-button svg{display:block;flex-shrink:0}
+#stammdaten .master-icon-button.master-delete{color:#a53635;border-color:#e8caca}
+#stammdaten .master-icon-button.master-power{color:#805f19}
+#stammdaten .master-icon-button:hover{filter:brightness(.92)}
+#stammdaten .master-icon-button:focus-visible,#stammdaten .master-create-button:focus-visible{outline:3px solid #bc9b46;outline-offset:2px}
+#stammdaten .master-create-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#stammdaten .finance-master-search{margin:10px 0 5px;padding:10px 12px}
+#stammdaten .finance-master-search-row{flex-wrap:nowrap}
+#stammdaten .finance-master-search-row input{flex:1 1 auto;min-width:0}
+#stammdaten .finance-master-item.account-state-active,
+#stammdaten .finance-master-item.account-state-inactive{flex-wrap:nowrap}
+#stammdaten .finance-master-item .account-state-label{flex:0 0 auto;white-space:nowrap;padding:3px 6px}
+#stammdaten [data-master-item][hidden],#stammdaten [data-master-clear][hidden]{display:none!important}
+@media(max-width:640px){
+ #stammdaten .finance-master-grid{grid-template-columns:minmax(0,1fr)}
+ #stammdaten .finance-master-item{flex-wrap:nowrap!important}
+ #stammdaten .finance-master-item form{flex:0 0 auto!important;min-width:0}
+ #stammdaten .finance-master-item form:first-of-type{flex:1 1 auto!important;min-width:0}
+ #stammdaten .finance-master-item form:first-of-type label.small{flex-basis:40%}
+ #stammdaten .finance-master-item .account-state-label{font-size:.64rem;padding:3px 5px}
+ #stammdaten .finance-master-search-row button{flex:0 0 34px!important}
+}
+@media(max-width:380px){#stammdaten .finance-master-item{gap:4px;padding:6px 5px}#stammdaten .finance-master-item .master-icon-button{width:30px!important;min-width:30px!important;flex-basis:30px!important}}
+@media print{#stammdaten .master-icon-button,#stammdaten .master-create-button{display:none!important}}
