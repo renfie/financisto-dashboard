@@ -16,3 +16,5 @@ Die SQLite-Sicherung ist das vollständige Web-Wiederherstellungsformat.
 Financisto-.backup-Rückimporte zuerst in einer isolierten Android-Testinstallation prüfen.
 Geräte-API-Schlüssel werden durch angemeldete Administratoren unter Einstellungen verwaltet;
 die Android-App selbst wird getrennt vom Dashboard entwickelt.
+
+1.9.66: Kompakte Stammdatenverwaltung mit Symbolbuttons; zentrale Mobile-API-Dokumentation unter package/docs/MOBILE_API.md.
