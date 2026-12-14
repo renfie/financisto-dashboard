@@ -14,7 +14,9 @@
 
 ## Release 1.9.66
 
-Compact master-data settings, accessible action icons and central [Mobile API index](package/docs/MOBILE_API.md).
+Account, payee and category management is more compact and responsive. Accessible icon buttons are used to save, delete, activate/deactivate and clear searches. Existing search and editing workflows, transactions and balances remain unchanged.
+
+The central [Mobile API index](package/docs/MOBILE_API.md) brings together authentication, endpoint summaries and links to the existing detailed references. API contracts and financial data remain unchanged.
 
 ## Release 1.9.65
 
@@ -62,21 +64,21 @@ This project is a **standalone web application**. It is **not an official releas
 
 All rights in third-party projects and names remain with their respective owners.
 
-## Screenshots
+## Example screenshots
 
-These screenshots show **real dashboard layouts with example data substituted for private account names and amounts**. Desktop and mobile images were captured from an earlier development version (v1.9.17); some UI elements may differ in v1.9.60.
+The three sample images below use anonymized demonstration data and are shared by the English and German READMEs. **Note:** They were captured with v1.9.17. They are illustrative only and do not show every change introduced in v1.9.66. New authentic screenshots require a current test installation.
 
-### Desktop dashboard
+### Desktop dashboard (earlier example)
 
-![Desktop overview with example financial data](docs/screenshots/dashboard-desktop-demo.png)
+![Desktop finance dashboard with anonymized demonstration data; screenshot from v1.9.17](docs/screenshots/dashboard-desktop-demo.png)
 
-### Mobile dashboard
+### Mobile dashboard (earlier example)
 
-<img src="docs/screenshots/dashboard-mobil-demo.png" alt="Mobile finance dashboard with sample data" width="340">
+<img src="docs/screenshots/dashboard-mobil-demo.png" alt="Mobile finance overview with anonymized sample data; earlier screenshot from v1.9.17" width="340">
 
-### Enter a transaction
+### Entering a transaction (earlier example)
 
-![Transaction-entry screen with example account](docs/screenshots/buchung-erfassen-demo.png)
+![Transaction entry with anonymized example account; screenshot from v1.9.17](docs/screenshots/buchung-erfassen-demo.png)
 
 ## Languages: English and German
 
@@ -172,9 +174,3 @@ The original recurring dates, execution history, past postings, balances, export
 ## Mobile API account reconciliation
 
 `POST /api/mobile/v1/accounts/{account_id}/reconcile` reuses the same transactional reconciliation helper as the web UI. Requires Bearer write key, admin/editor role, authoritative `finance_mode=web` and UUID `Idempotency-Key`. Request fields are signed integer `actual_balance_minor`, `expected_balance_minor` and `note` (up to 500 characters). Stale balances return `409 Conflict` without posting; zero changes create no booking. Special adjustment categories remain excluded from regular income/expense reports. Capability: `account_reconciliation: true`. On an uncertain reply, retry only with the same idempotency key and payload. [API reference](package/docs/MOBILE_RECONCILIATION.en.md).
-
-## Release 1.9.66 – Master-data UI and Mobile API
-
-Accounts, categories and payees now use a more compact responsive layout in settings. Save, delete, activate/deactivate and clear-search actions use accessible icon buttons; the existing search and workflows remain intact.
-
-The central [Mobile API index](package/docs/MOBILE_API.md) links to the existing feature references (master data, monthly reporting, recurring rules and account reconciliation). API contracts and financial data are unchanged.
