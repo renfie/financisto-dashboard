@@ -33,7 +33,7 @@
   // refresh then searches *all* bookings in the selected period (not just
   // the current page). The in-browser preview never changes stored data.
   const normalize = value => String(value || '').normalize('NFD')
-    .replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('de-DE').trim();
+    .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('de-DE').trim();
   const rendered = [
     ...document.querySelectorAll('#buchungen .dashboard-desktop-ledger tbody tr.mobile-booking-card'),
     ...document.querySelectorAll('#buchungen .dashboard-compact-ledger details.compact-booking')
@@ -895,7 +895,7 @@
   const empty = document.getElementById('booking-list-search-empty');
   if (!input || !clear || !count || !empty) return;
   const normalize = value => String(value || '').normalize('NFD')
-    .replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('de-DE').trim();
+    .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('de-DE').trim();
   const desktop = Array.from(section.querySelectorAll('.web-bookings-desktop tbody tr.mobile-booking-card'));
   const mobile = Array.from(section.querySelectorAll('.web-bookings-compact details.compact-booking'));
   const indexed = [desktop, mobile].map(list => list.map(row => ({row, text: normalize(row.textContent)})));
