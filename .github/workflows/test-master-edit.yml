@@ -1,0 +1,20 @@
+name: Mobile master-data editing checks
+on:
+  push:
+    branches:
+      - feature/mobile-master-edit-1965
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python syntax and complete unit suite
+        run: |
+          set -Eeuo pipefail
+          python3 -m compileall -q package/src
+          python3 -m unittest discover -s package/tests -p 'test_*.py' -v
+          cmp package/CHANGELOG.md package/static/legal/CHANGELOG.de.md
+          cmp package/CHANGELOG.en.md package/static/legal/CHANGELOG.en.md

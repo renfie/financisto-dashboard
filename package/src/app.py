@@ -1556,6 +1556,16 @@ class MasterDataConflict(ValueError):
     """The requested account, category or payee already exists."""
 
 
+from master_edit import (record as master_record, revision as master_revision,
+                         update as update_master_record, delete as delete_master_record,
+                         MasterConflict, MasterMissing)
+
+
+def _master_reserved_names():
+    return {title.casefold() for title,_ in PASS_THROUGH_CATEGORIES.values()} | \
+           {title.casefold() for title,_ in ADJUSTMENT_CATEGORIES.values()}
+
+
 def _master_title(value, maximum):
     if (not isinstance(value,str) or not value.strip() or
             len(value.strip())>maximum or
@@ -2014,8 +2024,7 @@ def settings_save_payee():
                               (title, int(payee_id) if payee_id.isdigit() else -1)).fetchone():
                     raise ValueError('Dieser Empfänger existiert bereits.')
                 if payee_id.isdigit():
-                    if not db.execute('UPDATE payees SET title=? WHERE id=?', (title, int(payee_id))).rowcount:
-                        abort(404)
+                    update_master_record(db,'payee',int(payee_id),{'title':title})
                 else:
                     create_master_payee(db,title)
                 mark_finance_edit(db, 'payee_saved', title)
@@ -2039,8 +2048,7 @@ def settings_save_category():
         with get_db() as db:
             db.execute('BEGIN IMMEDIATE')
             if category_id.isdigit():
-                if not db.execute('UPDATE categories SET title=? WHERE id=?', (title,int(category_id))).rowcount:
-                    abort(404)
+                update_master_record(db,'category',int(category_id),{'title':title},_master_reserved_names())
             else:
                 selected_parent=int(parent_id) if parent_id else None
                 parent=db.execute('SELECT kind FROM categories WHERE id=?',
@@ -2075,8 +2083,7 @@ def settings_save_account():
                           (title,int(account_id) if account_id.isdigit() else -1)).fetchone():
                 raise ValueError('Kontoname existiert bereits.')
             if account_id.isdigit():
-                if not db.execute('UPDATE accounts SET title=? WHERE id=?', (title,int(account_id))).rowcount:
-                    abort(404)
+                update_master_record(db,'account',int(account_id),{'title':title})
             else:
                 currency_id = int(request.form.get('currency_id',''))
                 currency = db.execute('SELECT code,decimals FROM currencies WHERE id=?',(currency_id,)).fetchone()
@@ -2245,28 +2252,8 @@ def settings_delete_master():
     try:
         with get_db() as db:
             db.execute('BEGIN IMMEDIATE')
-            if group=='payees':
-                if db.execute('SELECT 1 FROM transactions WHERE payee_id=? LIMIT 1',(n,)).fetchone():
-                    raise ValueError('Empfänger hat Buchungen; bitte zuerst zusammenführen.')
-            elif group=='categories':
-                cat=db.execute('SELECT lft,rgt FROM categories WHERE id=?',(n,)).fetchone()
-                if not cat: abort(404)
-                if cat['rgt'] != cat['lft']+1:
-                    raise ValueError('Kategorie hat Unterkategorien.')
-                if db.execute('SELECT 1 FROM transactions WHERE category_id=? LIMIT 1',(n,)).fetchone():
-                    raise ValueError('Kategorie wird noch in Buchungen verwendet.')
-            elif group=='accounts':
-                if db.execute('''SELECT 1 FROM transactions WHERE account_id=? OR to_account_id=? LIMIT 1''',(n,n)).fetchone():
-                    raise ValueError('Konto hat Buchungen und darf nicht gelöscht werden.')
-                snap=db.execute('SELECT balance_minor FROM account_snapshots WHERE account_id=?',(n,)).fetchone()
-                if snap and snap['balance_minor'] != 0:
-                    raise ValueError('Konto mit Restguthaben darf nicht gelöscht werden.')
-                db.execute('DELETE FROM account_snapshots WHERE account_id=?',(n,))
-            if not db.execute('DELETE FROM '+group+' WHERE id=?',(n,)).rowcount:
-                abort(404)
-            if group=='categories':
-                db.execute('UPDATE categories SET lft=lft-2 WHERE lft>?',(cat['rgt'],))
-                db.execute('UPDATE categories SET rgt=rgt-2 WHERE rgt>?',(cat['rgt'],))
+            delete_master_record(db, {'payees':'payee','categories':'category','accounts':'account'}[group],
+                                 n,_master_reserved_names())
             mark_finance_edit(db,'master_deleted',group+':'+str(n))
         flash('Unbenutzter Eintrag gelöscht.', 'success')
     except (ValueError,sqlite3.Error) as exc:
@@ -3725,7 +3712,7 @@ def mobile_api_capabilities():
                    'create_booking':True,'update_booking':True,'delete_booking':True,
                    'server_authoritative':True,'offline_conflict_merge':False,
                    'recurring_rules':True,'monthly_reports':True,'history_highlights':True,
-                   'account_reconciliation':True,'master_data_write':True},
+                   'account_reconciliation':True,'master_data_write':True,'master_data_edit_delete':True},
        'server_base_path':'/api/mobile/v1',
        'message':'Online-Servermodus verfügbar. Kein automatischer Import lokaler Android-Daten.'})
 
@@ -3810,11 +3797,13 @@ def mobile_api_accounts():
                      LEFT JOIN account_snapshots s ON s.account_id=a.id
                      ORDER BY a.title COLLATE NOCASE''').fetchall()
         future=future_account_deltas(db,datetime.now(MONTH_TZ).date().isoformat())
+        revisions={r['id']:master_revision(db,'account',r['id']) for r in rows}
     return _mobile_json_response({'items':[{'id':r['id'],'name':r['title'],
          'currency':r['currency_code'],'symbol':r['symbol'],'decimals':r['decimals'],
          'balance_minor':r['balance_minor']-future.get(r['id'],0) if r['balance_minor'] is not None else None,
          'projected_balance_minor':r['balance_minor'],'active':bool(r['is_active']),
-         'included_in_total':bool(r['include_in_totals'])} for r in rows]})
+         'included_in_total':bool(r['include_in_totals']),
+         'revision':revisions[r['id']]} for r in rows]})
 
 
 @app.post('/api/mobile/v1/accounts/<int:account_id>/reconcile')
@@ -3870,9 +3859,11 @@ def mobile_api_categories():
     with get_db() as db:
         rows=db.execute('SELECT id,title,kind FROM categories ORDER BY title COLLATE NOCASE').fetchall()
         parents=_master_category_parents(db)
+        revisions={r['id']:master_revision(db,'category',r['id']) for r in rows}
     return _mobile_json_response({'items':[{'id':r['id'],'name':r['title'],
         'kind':'expense' if r['kind']==0 else 'income',
-        'parent_id':parents.get(r['id'])} for r in rows]})
+        'parent_id':parents.get(r['id']),
+        'revision':revisions[r['id']]} for r in rows]})
 
 
 @app.get('/api/mobile/v1/payees')
@@ -3881,7 +3872,8 @@ def mobile_api_payees():
     if error:return error
     with get_db() as db:
         rows=db.execute('SELECT id,title FROM payees ORDER BY title COLLATE NOCASE').fetchall()
-    return _mobile_json_response({'items':[{'id':r['id'],'name':r['title']} for r in rows]})
+        revisions={r['id']:master_revision(db,'payee',r['id']) for r in rows}
+    return _mobile_json_response({'items':[{'id':r['id'],'name':r['title'],'revision':revisions[r['id']]} for r in rows]})
 
 
 
@@ -3969,6 +3961,94 @@ def mobile_api_create_category():
 @app.post('/api/mobile/v1/payees')
 def mobile_api_create_payee():
     return _mobile_create_master_data('payee')
+
+
+def _mobile_master_modify(kind,record_id,remove=False):
+    user,error=_mobile_require(write=True)
+    if error:return error
+    if kind=='account' and user['role']!='admin':
+        return _mobile_denied(403,'Nur Administratoren dürfen Konten bearbeiten oder löschen.')
+    try:
+        if remove:
+            data=request.get_json(silent=True)
+            if data is None: data={}
+            if data not in ({},{'confirm':True}):
+                raise ValueError('DELETE erwartet keinen Body oder {"confirm":true}.')
+            rid=request.headers.get('Idempotency-Key','')
+            try:
+                if str(_MobileUUID(rid))!=rid.lower(): raise ValueError()
+            except (ValueError,TypeError,AttributeError):
+                raise ValueError('Idempotency-Key muss eine UUID sein.') from None
+        else:
+            data,rid=_mobile_body_and_request_id()
+        if not re.fullmatch(r'[0-9a-f]{32}',request.headers.get('If-Match','')):
+            return _mobile_denied(428,'If-Match mit aktueller 32-stelliger Revision erforderlich.')
+    except ValueError as exc:
+        return _mobile_denied(400,str(exc))
+    previous_rev=request.headers['If-Match']
+    operation='master_delete_'+kind if remove else 'master_update_'+kind
+    payload={'id':record_id,'revision':previous_rev,'data':data}
+    try:
+        with get_db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if finance_setting(db,'finance_mode','import')!='web':
+                return _mobile_denied(409,'Web-Verwaltung ist nicht führend. Kein Schreibzugriff.')
+            old,fingerprint=_mobile_receipt(db,user,rid,operation,payload)
+            if old is not None:
+                return _mobile_json_response(old)
+            if master_revision(db,kind,record_id)!=previous_rev:
+                return _mobile_denied(409,'Stammdatensatz wurde inzwischen geändert. Bitte neu laden.')
+            if remove:
+                title=delete_master_record(db,kind,record_id,_master_reserved_names())
+                response={'success':True,'deleted':True,'id':record_id,'name':title}
+            else:
+                title=update_master_record(db,kind,record_id,data,_master_reserved_names())
+                response={'success':True,'saved':True,'id':record_id,'name':title,
+                          'revision':master_revision(db,kind,record_id)}
+            mark_finance_edit(db,'mobile_master_'+('deleted' if remove else 'updated'),
+                              kind+':'+str(record_id),actor_id=user['user_id'])
+            _mobile_save_receipt(db,user,rid,operation,fingerprint,response)
+        return _mobile_json_response(response)
+    except MasterMissing as exc:
+        return _mobile_denied(404,str(exc))
+    except MasterConflict as exc:
+        return _mobile_denied(409,str(exc))
+    except ValueError as exc:
+        return _mobile_denied(409 if 'Idempotency-Key' in str(exc) else 400,str(exc))
+    except sqlite3.IntegrityError:
+        return _mobile_denied(409,'Datensatz wird verwendet und kann nicht gelöscht werden.')
+    except sqlite3.Error:
+        return _mobile_denied(500,'Stammdatenänderung konnte nicht gespeichert werden.')
+
+
+@app.put('/api/mobile/v1/accounts/<int:record_id>')
+def mobile_api_update_account(record_id):
+    return _mobile_master_modify('account',record_id)
+
+
+@app.delete('/api/mobile/v1/accounts/<int:record_id>')
+def mobile_api_delete_account(record_id):
+    return _mobile_master_modify('account',record_id,True)
+
+
+@app.put('/api/mobile/v1/categories/<int:record_id>')
+def mobile_api_update_category(record_id):
+    return _mobile_master_modify('category',record_id)
+
+
+@app.delete('/api/mobile/v1/categories/<int:record_id>')
+def mobile_api_delete_category(record_id):
+    return _mobile_master_modify('category',record_id,True)
+
+
+@app.put('/api/mobile/v1/payees/<int:record_id>')
+def mobile_api_update_payee(record_id):
+    return _mobile_master_modify('payee',record_id)
+
+
+@app.delete('/api/mobile/v1/payees/<int:record_id>')
+def mobile_api_delete_payee(record_id):
+    return _mobile_master_modify('payee',record_id,True)
 
 
 @app.get('/api/mobile/v1/bookings')
