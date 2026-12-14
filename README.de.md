@@ -170,3 +170,9 @@ Bestehende Wiederholungen, Ausführungshistorie, Kontostände, Sicherungsformate
 ## Kontostandsabgleich über die Mobile-API
 
 `POST /api/mobile/v1/accounts/{account_id}/reconcile` verwendet denselben transaktionalen Abgleichhelfer wie das Web-Dashboard. Erforderlich sind Bearer-Write-Key, Admin-/Editorrechte, `finance_mode=web` und ein UUID-`Idempotency-Key`. Übertragen werden der tatsächliche Kontostand, der vorher angezeigte Ist-Kontostand (jeweils Integer in kleinsten Währungseinheiten) und eine Notiz bis 500 Zeichen. Geänderte Kontostände ergeben `409 Conflict` ohne Korrekturbuchung; Null-Differenzen erzeugen keine Buchung. Die Korrekturkategorien bleiben von der regulären Monatsstatistik ausgeschlossen. Capability: `account_reconciliation: true`. Bei unklarer Antwort denselben Idempotency-Key wiederverwenden. [API-Dokumentation](package/docs/MOBILE_RECONCILIATION.de.md).
+
+## Version 1.9.66 – Stammdaten und Mobile API
+
+Die Einstellungen zeigen Konten, Empfänger und Kategorien jetzt in einer kompakteren, responsiven Ansicht. Symbole für Speichern, Löschen, Konto aktivieren/deaktivieren und das Zurücksetzen der Suche besitzen für Barrierefreiheit eine eindeutige Beschriftung. Die Suche und bisherigen Bearbeitungsfunktionen bleiben erhalten.
+
+Die zentrale [Mobile-API-Übersicht](package/docs/MOBILE_API.md) verlinkt alle vorhandenen Detailreferenzen (Stammdaten, monatliche Berichte, wiederkehrende Regeln, Kontostandsabgleich). Es wurden keine API-Verträge oder Finanzdaten verändert.
