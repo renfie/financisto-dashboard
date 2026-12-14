@@ -43,7 +43,15 @@
   </form>
 </dialog>
 <details class="booking-help"><summary>Hinweise zur Buchung</summary><p class="hint">Klonen übernimmt Konto, Empfänger, Kategorie, Notiz und Buchungsart – nicht den Betrag. Durchlaufende Posten haben keine Auswirkung auf die Haushaltsstatistik dieses Dashboards; in den Auswertungen der Android-App können sie weiterhin als Einnahmen/Ausgaben erscheinen.</p><p class="hint">Umbuchungen sind nur zwischen Konten derselben Währung möglich. Beträge werden exakt in der jeweiligen Währung gespeichert und Kontostände atomar aktualisiert. Auch importierte Buchungen lassen sich bei führendem Web-Dashboard bearbeiten; die Original-Sicherung bleibt als Exportgrundlage erhalten.</p></details></section>
-<section class="panel"><h2>Über die Webseite erfasste Buchungen</h2><p class="muted">Die letzten 100 neu erfassten oder geänderten Web-Buchungen. Auf dem Dashboard kannst du alle Buchungen bearbeiten, löschen oder klonen, sofern die Web-Verwaltung führend ist.</p>
+<section class="panel" id="web-bookings-section"><h2>Über die Webseite erfasste Buchungen</h2><p class="muted">Die letzten 100 neu erfassten oder geänderten Web-Buchungen. Auf dem Dashboard kannst du alle Buchungen bearbeiten, löschen oder klonen, sofern die Web-Verwaltung führend ist.</p>
+<div class="finance-master-search booking-list-search" role="search" aria-label="Buchungen durchsuchen">
+ <label for="booking-list-search">Schnellsuche – Buchungen</label>
+ <div class="finance-master-search-row">
+  <input id="booking-list-search" type="search" autocomplete="off" placeholder="Empfänger, Kategorie, Konto, Notiz …" aria-controls="web-buchungen" aria-label="Buchungen sofort durchsuchen">
+  <button type="button" class="secondary" id="booking-list-search-clear" hidden>Zurücksetzen</button>
+ </div>
+ <p class="finance-master-search-count small muted" id="booking-list-search-count" aria-live="polite">{{ rows|length }} Buchungen insgesamt</p>
+</div>
 <div class="table-wrap mobile-web-booking-list web-bookings-desktop" id="web-buchungen"><table><thead><tr>
 {% for key,label in [('date','Datum'),('type','Typ'),('account','Konto'),('category','Kategorie'),('payee','Empfänger'),('note','Notiz'),('amount','Betrag')] %}
 <th><a class="booking-sort-link" href="{{ url_for('booking_list',sort=key,dir='asc' if booking_sort==key and booking_direction=='desc' else 'desc') }}#web-buchungen">{{ label }}{% if booking_sort==key %}<span class="sorticon" aria-hidden="true">{{ '▲' if booking_direction=='asc' else '▼' }}</span>{% endif %}</a></th>
@@ -100,6 +108,6 @@
   {% else %}
   <p class="compact-booking-empty">Noch keine Web-Buchungen erfasst.</p>
   {% endfor %}
-</div></section>
+</div><p id="booking-list-search-empty" class="no-results muted" hidden>Keine passenden Buchungen gefunden.</p></section>
 {% endif %}
 {% endblock %}
