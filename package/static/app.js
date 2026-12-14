@@ -4,16 +4,12 @@
  */
 /* Local-only UI helpers: no trackers, no third-party libraries. */
 (function() {
-  const safeSession = {
-    setItem(k,v) {try {window.sessionStorage.setItem(k,v)} catch (_) {}},
-    getItem(k) {try {return window.sessionStorage.getItem(k)} catch (_) {return null}},
-    removeItem(k) {try {window.sessionStorage.removeItem(k)} catch (_) {}}
-  };
-  for (const target of document.querySelectorAll('form[data-confirm]')) {
-    target.addEventListener('submit', event => {
-      if (!confirm(target.dataset.confirm)) event.preventDefault();
-    });
-  }
+  // Delegated confirmation also protects action forms inserted by live search.
+  document.addEventListener('submit', event => {
+    const target = event.target;
+    if (target instanceof HTMLFormElement && target.dataset.confirm &&
+        !window.confirm(target.dataset.confirm)) event.preventDefault();
+  });
   const form = document.getElementById('filter-form');
   if (form) {
     for (const el of form.querySelectorAll('select,input[type=month]')) {
@@ -25,44 +21,114 @@
   }
 
   const quick = document.getElementById('quick-filter-form');
-  if (!quick) return;
   const input = document.getElementById('quick-filter');
-  if (!input) return;
-  let pending;
-  // Filter the currently rendered rows on every keystroke; the short server
-  // refresh then searches *all* bookings in the selected period (not just
-  // the current page). The in-browser preview never changes stored data.
+  if (!quick || !input) return;
+
+  const reset = document.getElementById('quick-filter-reset');
+  const status = document.getElementById('quick-filter-status');
   const normalize = value => String(value || '').normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('de-DE').trim();
-  const rendered = [
-    ...document.querySelectorAll('#buchungen .dashboard-desktop-ledger tbody tr.mobile-booking-card'),
-    ...document.querySelectorAll('#buchungen .dashboard-compact-ledger details.compact-booking')
-  ].map(row => ({row, text: normalize(row.textContent)}));
+  let pending = null;
+  let controller = null;
+  let generation = 0;
+
+  // Match immediately among already-rendered bookings, with no network wait.
+  // The async request also searches all pages of the selected period.
   function previewQuick() {
     const term = normalize(input.value);
-    for (const entry of rendered) entry.row.hidden = Boolean(term && !entry.text.includes(term));
+    const rows = document.querySelectorAll(
+      '#buchungen .dashboard-desktop-ledger tbody tr.mobile-booking-card, ' +
+      '#buchungen .dashboard-compact-ledger details.compact-booking'
+    );
+    for (const row of rows) row.hidden = Boolean(term && !normalize(row.textContent).includes(term));
+    if (reset) reset.hidden = !input.value;
   }
-  function submitQuick() {
-    // Ensure all searches start on page 1 and show the table, not the top of the page.
-    safeSession.setItem('financisto-quick-focus', '1');
-    quick.submit();
+
+  function searchUrl() {
+    const url = new URL(quick.action, window.location.href);
+    const params = new URLSearchParams(new FormData(quick));
+    params.set('page', '1');
+    url.search = params.toString();
+    url.hash = 'buchungen';
+    return url;
   }
-  input.addEventListener('input', () => {
+
+  function replaceLedger(documentFromServer) {
+    const current = document.getElementById('buchungen');
+    const updated = documentFromServer.getElementById('buchungen');
+    if (!current || !updated) throw new Error('Buchungsliste fehlt in der Serverantwort');
+    const selectors = [
+      '.dashboard-compact-ledger',
+      '.dashboard-desktop-ledger',
+      '.ledger-pagination',
+      '.mobile-sort-menu',
+      '.disclosure-summary .disclosure-meta'
+    ];
+    // Validate all fragments before changing anything.
+    const fragments = selectors.map(selector => {
+      const existing = current.querySelector(selector);
+      const next = updated.querySelector(selector);
+      if (!existing || !next) throw new Error('Unvollständige Suchantwort');
+      return {existing, next};
+    });
+    for (const {existing, next} of fragments) existing.replaceWith(next);
+  }
+
+  async function refreshQuick() {
+    const requested = input.value;
+    const seq = ++generation;
+    controller?.abort();
+    controller = new AbortController();
+    const url = searchUrl();
+    if (status) status.textContent = 'Suche wird aktualisiert …';
+    quick.setAttribute('aria-busy', 'true');
+    try {
+      const response = await fetch(url.toString(), {
+        method: 'GET', credentials: 'same-origin', signal: controller.signal,
+        headers: {'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest'}
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const html = await response.text();
+      // A newer keystroke or request always wins, even if an old response arrives late.
+      if (seq !== generation || input.value !== requested) return;
+      const parsed = new DOMParser().parseFromString(html, 'text/html');
+      if (!parsed.getElementById('quick-filter-form')) throw new Error('Suchformular fehlt in der Antwort');
+      replaceLedger(parsed);
+      // The address and server-side paging/export/sort links remain in sync.
+      // No page navigation, scrolling, focus change or input replacement occurs.
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      if (status) status.textContent = 'Buchungsliste aktualisiert.';
+    } catch (error) {
+      if (error.name !== 'AbortError' && seq === generation && status) {
+        status.textContent = 'Suche konnte nicht aktualisiert werden. Bitte erneut versuchen.';
+      }
+    } finally {
+      if (seq === generation) quick.removeAttribute('aria-busy');
+    }
+  }
+
+  function scheduleQuick() {
     previewQuick();
     clearTimeout(pending);
-    // Server-wide search after a short typing pause; immediate local results.
-    pending = setTimeout(submitQuick, 250);
-  });
-  quick.addEventListener('submit', () => {
-    clearTimeout(pending);
-    safeSession.setItem('financisto-quick-focus', '1');
-  });
-  if (safeSession.getItem('financisto-quick-focus') === '1' &&
-      window.location.hash === '#buchungen') {
-    safeSession.removeItem('financisto-quick-focus');
-    input.focus({ preventScroll: true });
-    input.setSelectionRange(input.value.length, input.value.length);
+    controller?.abort();
+    // Debounce only the background request, never the local input response.
+    pending = setTimeout(refreshQuick, 350);
   }
+  input.addEventListener('input', scheduleQuick);
+  input.addEventListener('search', scheduleQuick);
+  quick.addEventListener('submit', event => {
+    // Search button/Enter are asynchronous too; native GET remains as noscript fallback.
+    event.preventDefault();
+    clearTimeout(pending);
+    previewQuick();
+    refreshQuick();
+  });
+  reset?.addEventListener('click', () => {
+    input.value = '';
+    scheduleQuick();
+    input.focus({preventScroll: true});
+  });
+  previewQuick();
 })();
 
 (function(){const btn=document.getElementById('print-report'); if(btn) btn.addEventListener('click',()=>window.print());})();
