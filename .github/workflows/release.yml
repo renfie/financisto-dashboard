@@ -1,4 +1,5 @@
 name: Build and publish Financisto Dashboard release
+# Rebuild v1.9.66 after synchronizing image tags and shipped changelogs.
 
 on:
   workflow_dispatch:
