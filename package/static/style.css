@@ -1229,3 +1229,7 @@ html[lang="en"] .dashboard-disclosure[open] .disclosure-state::after{content:"Co
  .compact-totals b{font-size:8pt!important}
  .compact-footer{margin:1.2mm 0 0!important;padding-top:.7mm!important;break-before:avoid;page-break-before:avoid}
 }
+
+/* 1.9.68: do not show the clear-search control when the search is empty. */
+#quick-filter-reset[hidden]{display:none!important}
+#buchungen [aria-busy="true"]{cursor:progress}
