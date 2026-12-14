@@ -15,7 +15,9 @@
 
 ## Release 1.9.66
 
-Kompakte Stammdatenverwaltung, barrierearm beschriftete Symbolschaltflächen und eine zentrale [Mobile-API-Übersicht](package/docs/MOBILE_API.md).
+Die Finanz-Stammdatenverwaltung wurde übersichtlicher und platzsparender gestaltet: Konten, Empfänger und Kategorien verwenden kompakte, responsive Zeilen. Speichern, Löschen, Aktivieren/Deaktivieren und das Zurücksetzen der Suche erfolgen über beschriftete Symbolschaltflächen. Die bisherigen Such- und Bearbeitungsfunktionen sowie sämtliche Buchungen und Kontostände bleiben erhalten.
+
+Die neue zentrale [Mobile-API-Übersicht](package/docs/MOBILE_API.md) führt Authentifizierung, Endpunkte und die vorhandenen Detailanleitungen zusammen. API-Verträge und Finanzdaten wurden nicht verändert.
 
 ## Release 1.9.65
 
@@ -63,21 +65,21 @@ Dieses Dashboard ist eine **eigenständige Webanwendung** und **keine offizielle
 
 Die Rechte an Financisto und dessen Kennzeichen verbleiben bei den jeweiligen Rechteinhabern. Für Android-App, deren Funktionsweise oder ihre Weiterentwicklung ist dieses Repository nicht zuständig.
 
-## Screenshots
+## Beispielbilder
 
-Die folgenden Bilder zeigen die **tatsächliche Gestaltung der Weboberfläche**, allerdings teilweise aus früheren Entwicklungsständen. Kontonamen, Beträge und weitere Angaben wurden durch **Demodaten** ersetzt. Die Desktop-/Mobilansichten stammen aus v1.9.17; einzelne Elemente der aktuellen v1.9.60 können abweichen.
+Die folgenden drei Beispielbilder verwenden anonymisierte Musterdaten und sind in der deutschen und englischen README identisch eingebunden. **Hinweis:** Die Aufnahmen stammen aus Version 1.9.17. Sie dienen ausschließlich als Orientierung und zeigen nicht alle Änderungen der Version 1.9.66. Neue Original-Screenshots müssen erst aus einer aktuellen Testinstallation erstellt werden.
 
-### Dashboard am Desktop
+### Desktop-Dashboard (ältere Beispielansicht)
 
-![Desktop-Dashboard mit anonymisierten Beispieldaten](docs/screenshots/dashboard-desktop-demo.png)
+![Desktop-Übersicht des Dashboards mit anonymisierten Finanzdaten; Beispiel aus Version 1.9.17](docs/screenshots/dashboard-desktop-demo.png)
 
-### Mobile Ansicht
+### Mobiles Dashboard (ältere Beispielansicht)
 
-<img src="docs/screenshots/dashboard-mobil-demo.png" alt="Mobile Finanzübersicht mit anonymisierten Beispieldaten" width="340">
+<img src="docs/screenshots/dashboard-mobil-demo.png" alt="Mobile Finanzübersicht mit anonymisierten Beispieldaten; ältere Aufnahme aus Version 1.9.17" width="340">
 
-### Buchungen erfassen
+### Buchung erfassen (ältere Beispielansicht)
 
-![Buchungsformular mit anonymisiertem Beispielkonto](docs/screenshots/buchung-erfassen-demo.png)
+![Buchungserfassung mit anonymisiertem Beispielkonto; Aufnahme aus Version 1.9.17](docs/screenshots/buchung-erfassen-demo.png)
 
 ## Deutsch und Englisch in der Weboberfläche
 
@@ -174,9 +176,3 @@ Bestehende Wiederholungen, Ausführungshistorie, Kontostände, Sicherungsformate
 ## Kontostandsabgleich über die Mobile-API
 
 `POST /api/mobile/v1/accounts/{account_id}/reconcile` verwendet denselben transaktionalen Abgleichhelfer wie das Web-Dashboard. Erforderlich sind Bearer-Write-Key, Admin-/Editorrechte, `finance_mode=web` und ein UUID-`Idempotency-Key`. Übertragen werden der tatsächliche Kontostand, der vorher angezeigte Ist-Kontostand (jeweils Integer in kleinsten Währungseinheiten) und eine Notiz bis 500 Zeichen. Geänderte Kontostände ergeben `409 Conflict` ohne Korrekturbuchung; Null-Differenzen erzeugen keine Buchung. Die Korrekturkategorien bleiben von der regulären Monatsstatistik ausgeschlossen. Capability: `account_reconciliation: true`. Bei unklarer Antwort denselben Idempotency-Key wiederverwenden. [API-Dokumentation](package/docs/MOBILE_RECONCILIATION.de.md).
-
-## Version 1.9.66 – Stammdaten und Mobile API
-
-Die Einstellungen zeigen Konten, Empfänger und Kategorien jetzt in einer kompakteren, responsiven Ansicht. Symbole für Speichern, Löschen, Konto aktivieren/deaktivieren und das Zurücksetzen der Suche besitzen für Barrierefreiheit eine eindeutige Beschriftung. Die Suche und bisherigen Bearbeitungsfunktionen bleiben erhalten.
-
-Die zentrale [Mobile-API-Übersicht](package/docs/MOBILE_API.md) verlinkt alle vorhandenen Detailreferenzen (Stammdaten, monatliche Berichte, wiederkehrende Regeln, Kontostandsabgleich). Es wurden keine API-Verträge oder Finanzdaten verändert.
