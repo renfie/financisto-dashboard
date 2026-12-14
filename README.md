@@ -9,8 +9,16 @@
 
 **An independent, self-hosted personal-finance dashboard for Docker**, featuring transaction management, financial reporting, recurring transactions, an installable PWA, and import/export compatibility with [Financisto](https://github.com/dsolonenko/financisto) backups.
 
-**Official release v1.9.66:** [Download ZIP and checksum](https://github.com/renfie/financisto-dashboard/releases/latest) · [Release history](https://github.com/renfie/financisto-dashboard/releases).
+**Official release v1.9.67:** [Download ZIP and checksum](https://github.com/renfie/financisto-dashboard/releases/latest) · [Release history](https://github.com/renfie/financisto-dashboard/releases).
 
+
+## Release 1.9.67
+
+**Instant search:** Dashboard entries are filtered locally as you type; the server-wide query across the selected period follows after a 250 ms typing pause. **Enter bookings** now offers immediate filtering of the latest 100 web bookings in both desktop tables and mobile cards, with a match count and reset action.
+
+**A5 monthly sheet:** Tighter print spacing and a dynamic print scale help the complete sheet fit on one page. The “Skip to content” link is excluded from printing. In Chrome, select **A5 portrait, 100% scale**, and disable extra browser headers and footers. Exceptionally long records may exceed the physical limits of A5; records are never intentionally cropped.
+
+The existing, explicitly labeled older sample images remain in the README. Generated designs that do not faithfully match the app have **not** been committed.
 
 ## Release 1.9.66
 
