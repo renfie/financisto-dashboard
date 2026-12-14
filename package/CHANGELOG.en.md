@@ -1,3 +1,11 @@
+## 1.9.68 – Dashboard search without page reloads (2026-12-14)
+
+- Dashboard booking search no longer reloads the full page while typing. Already rendered transactions filter instantly; a debounced background request retrieves complete matches for the selected period.
+- The input, caret and keyboard focus remain in place. Results, counts, sort links, pagination and CSV export are updated without navigation.
+- Outdated requests are aborted so stale server results cannot overwrite the newest input. Enter, Search and Reset all work without a full reload.
+- Booking deletion confirmation remains active on dynamically refreshed rows.
+- No changes to financial entries, unrelated filters, database schema or Mobile API.
+
 ## 1.9.67 – Instant booking search and single-page A5 print (2026-12-14)
 
 - Dashboard quick search instantly filters currently displayed transactions on every keystroke, followed by server-wide search after a 250 ms typing pause (previously four seconds); existing period, sort and pagination options remain available.
