@@ -379,3 +379,9 @@ Die Mobile-API unterstützt Stammdatenanlage für Konten, Kategorien, Unterkateg
 ## Release 1.9.65 (14.12.2026)
 
 Sicheres Bearbeiten und Löschen serverseitiger Konten, Kategorien und Empfänger, mit Revisionsprüfung, Idempotenz, Benutzerrechten und Schutz vorhandener Buchungen. [API-Vertrag](docs/MOBILE_MASTER_DATA_EDIT.de.md).
+
+## Version 1.9.66 – Stammdaten und Mobile API
+
+Die Einstellungen zeigen Konten, Empfänger und Kategorien jetzt in einer kompakteren, responsiven Ansicht. Symbole für Speichern, Löschen, Konto aktivieren/deaktivieren und das Zurücksetzen der Suche besitzen für Barrierefreiheit eine eindeutige Beschriftung. Die Suche und bisherigen Bearbeitungsfunktionen bleiben erhalten.
+
+Die zentrale [Mobile-API-Übersicht](docs/MOBILE_API.md) verlinkt alle vorhandenen Detailreferenzen (Stammdaten, monatliche Berichte, wiederkehrende Regeln, Kontostandsabgleich). Es wurden keine API-Verträge oder Finanzdaten verändert.
