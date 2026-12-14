@@ -1,3 +1,10 @@
+## 1.9.66 – Kompakte Stammdatenverwaltung und API-Übersicht (14.12.2026)
+
+- Konten, Empfänger und Kategorien in den Einstellungen platzsparender und responsiv dargestellt; Suchfelder und bestehende Verwaltung bleiben erhalten.
+- Speichern, Löschen, Aktivieren/Deaktivieren und Suchfeld-Zurücksetzen als zugängliche Symbolschaltflächen mit Tooltip und Beschriftung für Screenreader; Neuanlage weiterhin gut sichtbar.
+- Neuer zentraler, zweisprachiger Mobile-API-Einstiegspunkt unter `package/docs/MOBILE_API.md` mit Endpunktübersicht, Authentifizierung, Beispielen und Links zur bestehenden Detaildokumentation.
+- Keine Änderungen an Buchungen, Salden, Serverrechten, API-Endpunkten, Datenbankschema oder Sicherungsformat.
+
 ## 1.9.65 – Stammdaten bearbeiten und sicher löschen (14.12.2026)
 
 - Sechs Mobile-API-Endpunkte für PUT/DELETE auf Konten, Kategorien und Empfängern ergänzt.
