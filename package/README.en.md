@@ -34,7 +34,7 @@ Do not install over an existing project directory or copy the release's `package
 Extract a newer release into **a different directory** from the production installation. Run the updater as the normal user who owns the existing project:
 
 ```bash
-/path/to/financisto-release-1.9.67/update.sh /path/to/existing/financisto-dashboard
+/path/to/financisto-release-1.9.69/update.sh /path/to/existing/financisto-dashboard
 ```
 
 Existing installations can be updated with the current release archive without reinstalling the dashboard. The updater checks the directory structure, Docker access, file ownership and Python syntax before making changes. It backs up the prior source and uses SQLite's online backup API to create a consistent database snapshot. Configuration is preserved in the host's `.env` and secrets remain on the host.
@@ -167,4 +167,10 @@ The existing, explicitly labeled older sample images remain in the README. Gener
 **Uninterrupted dashboard quick search:** Displayed bookings filter immediately as you type. All matching transactions within the selected period are retrieved in the background without reloading the page. Keyboard focus and caret stay in the search box; counts, pagination, sorting and CSV export are updated. Enter, Search and Reset also avoid full-page navigation.
 
 The existing booking-entry, master-data management and A5 monthly-sheet features remain unchanged.
+
+## Release 1.9.69
+
+**Edit one recurring-linked transaction through the Mobile API:** `PUT /api/mobile/v1/bookings/{id}` now accepts a previously posted or rule-matched occurrence. Only that booking and its account balances are updated; recurring rules and future due dates are not affected. Provenance and run links, DELETE protection, permissions, `If-Match` and UUID idempotency remain intact.
+
+Includes transaction-focused regression tests and an [individual booking edit API guide](docs/MOBILE_BOOKING_EDIT.en.md). **The Android app is unchanged.**
 
