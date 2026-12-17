@@ -143,7 +143,7 @@ class RecurringLinkedBookingEditTests(unittest.TestCase):
 
     def current(self, booking_id):
         with self.db() as db:
-            return dict(db.execute(self.ctx['_mobile_book_query'] +
+            return dict(db.execute(self.ctx['_mobile_book_query']() +
                                    ' WHERE t.id=? AND t.is_template=0',
                                    (booking_id,)).fetchone())
 
