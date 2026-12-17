@@ -8,7 +8,7 @@ Der Linux-Projektbenutzer (egal wie er heißt) muss sein Verzeichnis besitzen, d
 
 ```
 mkdir -p ~/docker-files/financisto-dashboard
-cp -R ./financisto-release-1.9.67/package/. ~/docker-files/financisto-dashboard/
+cp -R ./financisto-release-1.9.69/package/. ~/docker-files/financisto-dashboard/
 cd ~/docker-files/financisto-dashboard
 ./install.sh
 ```
@@ -16,7 +16,7 @@ cd ~/docker-files/financisto-dashboard
 Bestehende Installation aktualisieren:
 
 ```
-cd ~/docker-files/financisto-release-1.9.67
+cd ~/docker-files/financisto-release-1.9.69
 ./update.sh
 ```
 
@@ -399,4 +399,10 @@ Die vorhandenen älteren README-Beispielbilder zeigen weiterhin als solche geken
 **Dashboard-Schnellsuche ohne Unterbrechung:** Die sichtbaren Buchungen werden sofort während der Eingabe gefiltert. Nach kurzer Tipp-Pause werden alle Treffer des ausgewählten Zeitraums im Hintergrund geladen, ohne die Seite neu aufzubauen. Suchfeld und Cursor bleiben an ihrer Position; Trefferzahl, Seitennavigation, Sortierung und CSV-Verweis werden aktualisiert. Auch Enter, „Suchen“ und „Zurücksetzen“ arbeiten ohne Seitenwechsel.
 
 Die bisherigen Funktionen der Buchungsseite, Stammdatenverwaltung und des A5-Monatszettels bleiben unverändert.
+
+## Release 1.9.69
+
+**Einzelne wiederkehrende Buchungen in der Mobile-API bearbeiten:** `PUT /api/mobile/v1/bookings/{id}` erlaubt jetzt Änderungen an einer bereits ausgeführten oder einer Regel zugeordneten Buchung. Dabei werden nur die ausgewählte Buchung und ihre Kontostandswirkungen korrigiert – nicht die Wiederholungsregel oder deren künftige Termine. Verknüpfungen und Herkunftskennzeichnung bleiben erhalten; die bestehende Löschsperre, Berechtigungen, `If-Match` und UUID-Idempotenz bleiben bestehen.
+
+Neu sind transaktionale Regressionstests und die [API-Anleitung zur Einzelbuchungsbearbeitung](docs/MOBILE_BOOKING_EDIT.de.md). **Die Android-App wird nicht verändert.**
 
