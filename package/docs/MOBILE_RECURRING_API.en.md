@@ -38,3 +38,7 @@ Bodies:
 ```
 
 Revisions are 32-character hex hashes of rule state and the completed-run count. Editing or archiving never changes historical postings, balances or the audit trail. Automatic execution remains exclusive to the existing server worker. Errors: 400 malformed input, 401 authentication, 403 authorization, 404 missing/archived rule, 409 conflict, and 428 missing revision.
+
+## Editing one previously handled booking
+
+As of Dashboard **1.9.69**, `PUT /api/mobile/v1/bookings/{id}` may update a previously posted or rule-matched occurrence. The rule, `recurring_runs`, original due date and future executions are unchanged. **DELETE remains protected.** See [individual booking edits](MOBILE_BOOKING_EDIT.en.md).
