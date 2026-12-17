@@ -1,3 +1,13 @@
+## 1.9.69 – Wiederkehrende Einzelbuchungen über Mobile-API bearbeiten (17.12.2026)
+
+- **PUT /api/mobile/v1/bookings/{id}:** Auch bereits automatisch/manuell durch eine Wiederholungsregel erzeugte oder einer Regel zugeordnete Buchungen können jetzt einzeln bearbeitet werden. Die bisherige pauschale Sperre für PUT auf Datensätze mit `recurring_runs` wurde entfernt.
+- Die Änderungen betreffen ausschließlich die gewählte Buchung. `recurring_rules`, `recurring_runs`, die gespeicherte Fälligkeit, Ausführungszähler und alle zukünftigen Regelbuchungen bleiben unverändert.
+- Die Kontostände werden in derselben SQLite-Transaktion korrigiert (alte Buchung rückgängig machen, neue Buchung anwenden; bei Umbuchungen beide Konten).
+- Herkunftskennzeichnung analog zur Weboberfläche: `origin=web` bleibt erhalten; andere Ursprünge werden nach Bearbeitung als `financisto_edited` gekennzeichnet. Die Anzeige `is_recurring` / `is_rule_matched` bleibt aus verknüpften Ausführungen und Auditereignissen ableitbar.
+- Berechtigungen, Web-Finanzmodus, `If-Match`-Revisionskontrolle und UUID-`Idempotency-Key` bleiben unverändert. **DELETE verknüpfter Wiederholungsbuchungen bleibt weiterhin mit HTTP 409 gesperrt.**
+- Transaktionale Regressionstests für automatisch erzeugte/zugeordnete Buchungen, Salden, Kontowechsel, Umbuchung, spätere Regeltermine, Konflikte, idempotente Wiederholung und Löschsperre. API-Dokumentation, README und Changelog aktualisiert.
+- Keine Änderung am Android-App-Repository, Datenbankschema oder Backupformat.
+
 ## 1.9.68 – Dashboard-Suche ohne Seiten-Neuladen (14.12.2026)
 
 - Die Buchungssuche auf der Dashboard-Hauptseite lädt beim Tippen nicht mehr die gesamte Seite neu. Die sichtbaren Einträge werden sofort im Browser gefiltert; eine verzögerte Hintergrundabfrage aktualisiert zusätzlich die vollständigen Suchergebnisse des gewählten Zeitraums.
