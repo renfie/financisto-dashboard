@@ -9,8 +9,14 @@
 
 **An independent, self-hosted personal-finance dashboard for Docker**, featuring transaction management, financial reporting, recurring transactions, an installable PWA, and import/export compatibility with [Financisto](https://github.com/dsolonenko/financisto) backups.
 
-**Official release v1.9.68:** [Download ZIP and checksum](https://github.com/renfie/financisto-dashboard/releases/latest) · [Release history](https://github.com/renfie/financisto-dashboard/releases).
+**Official release v1.9.69:** [Download ZIP and checksum](https://github.com/renfie/financisto-dashboard/releases/latest) · [Release history](https://github.com/renfie/financisto-dashboard/releases).
 
+
+## Release 1.9.69
+
+**Edit one recurring-linked transaction through the Mobile API:** `PUT /api/mobile/v1/bookings/{id}` now accepts a previously posted or rule-matched occurrence. Only that booking and its account balances are updated; recurring rules and future due dates are not affected. Provenance and run links, DELETE protection, permissions, `If-Match` and UUID idempotency remain intact.
+
+Includes transaction-focused regression tests and an [individual booking edit API guide](package/docs/MOBILE_BOOKING_EDIT.en.md). **The Android app is unchanged.**
 
 ## Release 1.9.68
 
