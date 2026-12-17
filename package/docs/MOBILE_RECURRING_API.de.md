@@ -40,3 +40,7 @@ Archivierung:
 ```
 
 Die Regelrevision wird als 32-stelliger Hex-Hash aus dem Regelstand und dem Ausführungszähler abgeleitet. Bereits erzeugte Buchungen, `recurring_runs`, Kontosalden und Audit-Historie bleiben bei Bearbeitung/Archivierung erhalten. Automatische Buchungen führt nur der vorhandene Scheduler aus. Fehler: 400 Eingabe, 401 Authentifizierung, 403 fehlendes Recht, 404 archiviert/nicht vorhanden, 409 Konflikt, 428 fehlende Revision.
+
+## Einzelne bereits ausgeführte Buchung bearbeiten
+
+Ab Dashboard **1.9.69** erlaubt `PUT /api/mobile/v1/bookings/{id}` die Änderung bereits erzeugter oder einer Regel zugeordneter Buchungen. Die Regel, `recurring_runs`, ursprüngliche Fälligkeit und weitere Ausführungen bleiben unverändert. **DELETE bleibt gesperrt.** Siehe [Einzelbuchungen bearbeiten](MOBILE_BOOKING_EDIT.de.md).
