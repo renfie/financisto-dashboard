@@ -4192,18 +4192,24 @@ def _mobile_edit_booking(booking_id,delete=False):
             if old is None:return _mobile_denied(404,'Buchung nicht vorhanden.')
             if _mobile_book_hash(old)!=expected:
                 return _mobile_denied(409,'Buchung wurde inzwischen verändert. Bitte neu laden.')
-            if db.execute('SELECT 1 FROM recurring_runs WHERE booking_id=? LIMIT 1',(booking_id,)).fetchone():
-                return _mobile_denied(409,'Wiederkehrende Buchung bitte in der Weboberfläche bearbeiten.')
             if delete:
+                # Preserve the existing DELETE protection for handled recurring
+                # occurrences, whether auto-posted or matched to a prior booking.
+                if db.execute('SELECT 1 FROM recurring_runs WHERE booking_id=? LIMIT 1',(booking_id,)).fetchone():
+                    return _mobile_denied(409,'Verknüpfte wiederkehrende Buchung kann nicht gelöscht werden.')
                 apply_balance_delta(db,old,-1)
                 db.execute('DELETE FROM transactions WHERE id=?',(booking_id,))
             else:
+                # Edit only this transaction. Never mutate recurring_runs or
+                # recurring_rules: the scheduled due date and future postings
+                # must remain independent of edits to an already handled entry.
                 row=_mobile_payload(db,data)
                 apply_balance_delta(db,old,-1)
                 db.execute('''UPDATE transactions SET day=:day,account_id=:account_id,
                   to_account_id=:to_account_id,category_id=:category_id,payee_id=:payee_id,
-                  amount=:amount,note=:note,is_template=0,origin='web' WHERE id=:id''',
-                  {**row,'id':booking_id})
+                  amount=:amount,note=:note,is_template=0,origin=:origin WHERE id=:id''',
+                  {**row,'id':booking_id,
+                   'origin':'web' if old['origin']=='web' else 'financisto_edited'})
                 apply_balance_delta(db,row,+1)
             db.execute("UPDATE meta SET value=CAST(value AS INTEGER)+1 WHERE key='ledger_web_writes'")
             audit(db,'mobile_booking_deleted' if delete else 'mobile_booking_updated',str(booking_id),actor_id=user['user_id'])
