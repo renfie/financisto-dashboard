@@ -10,8 +10,14 @@
 
 **Deutschsprachiges, selbst gehostetes Finanzdashboard für Docker** – mit Finanzberichten, Buchungsverwaltung, wiederkehrenden Buchungen, PWA und sicherem Import von [Financisto](https://github.com/dsolonenko/financisto)-Backups.
 
-**Offizielles Release v1.9.68:** [ZIP und Prüfsumme herunterladen](https://github.com/renfie/financisto-dashboard/releases/latest) · [Versionshistorie](https://github.com/renfie/financisto-dashboard/releases).
+**Offizielles Release v1.9.69:** [ZIP und Prüfsumme herunterladen](https://github.com/renfie/financisto-dashboard/releases/latest) · [Versionshistorie](https://github.com/renfie/financisto-dashboard/releases).
 
+
+## Release 1.9.69
+
+**Einzelne wiederkehrende Buchungen in der Mobile-API bearbeiten:** `PUT /api/mobile/v1/bookings/{id}` erlaubt jetzt Änderungen an einer bereits ausgeführten oder einer Regel zugeordneten Buchung. Dabei werden nur die ausgewählte Buchung und ihre Kontostandswirkungen korrigiert – nicht die Wiederholungsregel oder deren künftige Termine. Verknüpfungen und Herkunftskennzeichnung bleiben erhalten; die bestehende Löschsperre, Berechtigungen, `If-Match` und UUID-Idempotenz bleiben bestehen.
+
+Neu sind transaktionale Regressionstests und die [API-Anleitung zur Einzelbuchungsbearbeitung](package/docs/MOBILE_BOOKING_EDIT.de.md). **Die Android-App wird nicht verändert.**
 
 ## Release 1.9.68
 
