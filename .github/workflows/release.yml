@@ -1,4 +1,5 @@
 name: Build and publish Financisto Dashboard release
+# Recheck v1.9.69 after correcting the recurring-linked booking regression fixture.
 # Rebuild v1.9.66 after synchronizing image tags and shipped changelogs.
 
 on:
