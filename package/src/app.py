@@ -4196,7 +4196,7 @@ def _mobile_edit_booking(booking_id,delete=False):
                 # Preserve the existing DELETE protection for handled recurring
                 # occurrences, whether auto-posted or matched to a prior booking.
                 if db.execute('SELECT 1 FROM recurring_runs WHERE booking_id=? LIMIT 1',(booking_id,)).fetchone():
-                    return _mobile_denied(409,'Verknüpfte wiederkehrende Buchung kann nicht gelöscht werden.')
+                    return _mobile_denied(409,'Wiederkehrende Buchung bitte in der Weboberfläche bearbeiten.')
                 apply_balance_delta(db,old,-1)
                 db.execute('DELETE FROM transactions WHERE id=?',(booking_id,))
             else:
