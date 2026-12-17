@@ -1,4 +1,4 @@
-# Mobile API – Übersicht / Overview (v1.9.66)
+# Mobile API – Übersicht / Overview (v1.9.69)
 
 **Basis / Base:** `/api/mobile/v1`. Die serverseitige API ist versioniert; bestehende URLs bleiben stabil. Diese Seite ist der zentrale Einstiegspunkt für FieLanzen und externe Clients. / This page is the central index for the versioned Mobile API.
 
@@ -22,7 +22,7 @@ curl -H "Authorization: Bearer $FIELANZEN_API_TOKEN" \
 | PUT, DELETE | `/accounts/{id}`, `/categories/{id}`, `/payees/{id}` | Edit/delete master data |
 | POST | `/accounts/{id}/reconcile` | Reconcile account balance |
 | GET, POST | `/bookings` | List/create bookings |
-| PUT, DELETE | `/bookings/{id}` | Edit/delete booking |
+| PUT, DELETE | `/bookings/{id}` | Edit individual booking (including recurring-linked occurrences); linked DELETE remains protected |
 | GET, POST | `/recurring` | List/create recurring rules |
 | PUT, DELETE | `/recurring/{id}` | Edit/delete recurring rule |
 | PUT | `/recurring/{id}/mode` | Change recurring mode |
@@ -36,6 +36,7 @@ All paths in this table are relative to the base path. Query parameters, request
 - [Master data creation – Deutsch](MOBILE_MASTER_DATA.de.md) · [English](MOBILE_MASTER_DATA.en.md)
 - [Master data editing/deletion – Deutsch](MOBILE_MASTER_DATA_EDIT.de.md) · [English](MOBILE_MASTER_DATA_EDIT.en.md)
 - [Monthly reports – Deutsch](MOBILE_MONTHLY_REPORTS.de.md) · [English](MOBILE_MONTHLY_REPORTS.en.md)
+- [Individual booking edits – Deutsch](MOBILE_BOOKING_EDIT.de.md) · [English](MOBILE_BOOKING_EDIT.en.md)
 - [Recurring rules – Deutsch](MOBILE_RECURRING_API.de.md) · [English](MOBILE_RECURRING_API.en.md)
 - [Account reconciliation – Deutsch](MOBILE_RECONCILIATION.de.md) · [English](MOBILE_RECONCILIATION.en.md)
 
