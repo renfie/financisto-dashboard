@@ -1,3 +1,13 @@
+## 1.9.69 – Edit individual recurring-linked Mobile API bookings (2026-12-17)
+
+- **PUT /api/mobile/v1/bookings/{id}:** Previously auto/manual-posted or rule-matched transactions can now be edited individually. The blanket PUT rejection for rows linked from `recurring_runs` has been removed.
+- The edit changes only the selected booking. `recurring_rules`, `recurring_runs`, the handled due date, completion counters and future scheduled occurrences are untouched.
+- Balances are adjusted in the same SQLite transaction (reverse original effects, apply new ones, including both accounts of a transfer).
+- Provenance matches Web editing: `origin=web` stays `web`; non-Web origins become `financisto_edited`. Existing `is_recurring` / `is_rule_matched` flags continue to derive from unchanged run/audit records.
+- API authorization, authoritative Web mode, `If-Match` revisions and UUID `Idempotency-Key` semantics are preserved. **DELETE of linked recurring bookings remains blocked with HTTP 409.**
+- Added transactional regression coverage for posted and matched entries, balances, account changes, transfers, future schedule, revision conflicts, idempotent retries and delete protection. Updated API reference, README and changelog.
+- No changes to the Android application repository, database schema or backup formats.
+
 ## 1.9.68 – Dashboard search without page reloads (2026-12-14)
 
 - Dashboard booking search no longer reloads the full page while typing. Already rendered transactions filter instantly; a debounced background request retrieves complete matches for the selected period.
