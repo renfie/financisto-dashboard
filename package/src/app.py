@@ -3717,16 +3717,44 @@ def mobile_api_capabilities():
        'message':'Online-Servermodus verfügbar. Kein automatischer Import lokaler Android-Daten.'})
 
 
+@app.get('/settings/mobile-keys')
+@login_required
+def mobile_key_settings():
+    """Personal device credentials; never expose another user's keys."""
+    user=current_user()
+    with get_db() as db:
+        keys=db.execute("""SELECT m.id,m.label,m.access,m.issued_on,m.expires_on,m.revoked_on,
+                   u.username,u.is_active,u.role,u.version,u.totp_enabled,m.user_version
+                   FROM mobile_api_keys m JOIN users u ON u.id=m.user_id
+                   WHERE m.user_id=? ORDER BY m.id DESC""",(user['id'],)).fetchall()
+        finance_mode=finance_setting(db,'finance_mode','import')
+    return render_template('mobile_keys.html',mobile_keys=keys,finance_mode=finance_mode,
+                           can_write=user['role'] in ('admin','editor'))
+
+
+def _mobile_key_management_target(db, key_id, actor):
+    """Enforce key ownership at the SQL boundary (admin may manage all)."""
+    if actor['role']=='admin':
+        row=db.execute('SELECT id,user_id,label,revoked_on FROM mobile_api_keys WHERE id=?',
+                       (key_id,)).fetchone()
+    else:
+        row=db.execute('SELECT id,user_id,label,revoked_on FROM mobile_api_keys WHERE id=? AND user_id=?',
+                       (key_id,actor['id'])).fetchone()
+    if row is None:
+        abort(404)
+    return row
+
+
 @app.post('/settings/mobile-keys/create')
-@admin_required
+@login_required
 def mobile_key_create():
     if not csrf_ok(): abort(400)
     label=request.form.get('label','').strip()[:80]
     access=request.form.get('access','read')
-    if not label or access not in ('read','write'):
-        flash('Gerätenamen und Berechtigung prüfen.','error')
-        return redirect(url_for('settings')+'#mobile-keys')
     user=current_user()
+    if not label or access not in ('read','write') or (access=='write' and user['role'] not in ('admin','editor')):
+        flash('Gerätenamen und Berechtigung prüfen.','error')
+        return redirect(url_for('mobile_key_settings'))
     token='fm1_'+secrets.token_urlsafe(32)
     digest=hashlib.sha256(('FieLanzen-Mobile-Key-v1:'+token).encode()).hexdigest()
     now=int(time.time())
@@ -3739,22 +3767,22 @@ def mobile_key_create():
 
 
 @app.post('/settings/mobile-keys/<int:key_id>/revoke')
-@admin_required
+@login_required
 def mobile_key_revoke(key_id):
     if not csrf_ok(): abort(400)
+    actor=current_user()
     with get_db() as db:
-        key=db.execute('SELECT label FROM mobile_api_keys WHERE id=?',(key_id,)).fetchone()
-        if key is None: abort(404)
+        key=_mobile_key_management_target(db,key_id,actor)
         db.execute('UPDATE mobile_api_keys SET revoked_on=? WHERE id=? AND revoked_on IS NULL',
-                   (int(time.time()),key_id))
-        audit(db,'mobile_key_revoked',key['label'])
+                   (int(time.time()),key['id']))
+        audit(db,'mobile_key_revoked',key['label'],actor_id=actor['id'])
     flash('Geräteschlüssel gesperrt.','success')
-    return redirect(url_for('settings')+'#mobile-keys')
+    return redirect(url_for('mobile_key_settings'))
 
 
 
 @app.post('/settings/mobile-keys/<int:key_id>/delete')
-@admin_required
+@login_required
 def mobile_key_delete(key_id):
     """Permanently erase a device credential and its idempotency cache.
 
@@ -3765,14 +3793,14 @@ def mobile_key_delete(key_id):
         abort(400)
     with get_db() as db:
         db.execute('BEGIN IMMEDIATE')
-        key=db.execute('SELECT label FROM mobile_api_keys WHERE id=?',(key_id,)).fetchone()
-        if key is None: abort(404)
+        actor=current_user()
+        key=_mobile_key_management_target(db,key_id,actor)
         # The receipt table references mobile_api_keys without ON DELETE CASCADE.
         db.execute('DELETE FROM mobile_api_receipts WHERE key_id=?',(key_id,))
         db.execute('DELETE FROM mobile_api_keys WHERE id=?',(key_id,))
-        audit(db,'mobile_key_deleted',key['label'])
+        audit(db,'mobile_key_deleted',key['label'],actor_id=actor['id'])
     flash('Geräte-API-Schlüssel dauerhaft gelöscht. Zugriff sofort beendet.','success')
-    return redirect(url_for('settings')+'#mobile-keys')
+    return redirect(url_for('mobile_key_settings'))
 
 
 @app.get('/api/mobile/v1/session')
