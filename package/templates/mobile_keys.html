@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Meine Geräte · {{ app_title }} {{ app_subtitle }}{% endblock %}
+{% block content %}
+<div class="heading"><div><div class="eyebrow">Persönliche Einstellungen</div><h1>Meine Geräte-API-Schlüssel</h1><p class="muted">FieLanzen-Android-App mit deinem eigenen Benutzerkonto verbinden.</p></div></div>
+<section class="panel" id="mobile-keys">
+ <div class="section-head"><div><h2>Neues Gerät verbinden</h2><p class="muted">Für jedes Smartphone oder Tablet einen eigenen Schlüssel anlegen. Mehrere Geräte sind möglich.</p></div></div>
+ <p class="hint">In der Android-App unter <strong>Mehr → Datenquelle</strong> den Servermodus wählen, die HTTPS-Adresse deines Dashboards und den neu erstellten API-Schlüssel eintragen. Das Web-Passwort wird nicht an die App weitergegeben. Der vollständige Schlüssel erscheint ausschließlich nach der Erstellung.</p>
+ {% if finance_mode != 'web' %}<p class="notice">Die Web-Finanzverwaltung ist derzeit nicht führend. Lesen ist möglich; für Buchungsänderungen muss ein Administrator den Web-Modus aktivieren.</p>{% endif %}
+ <form class="formstack" method="post" action="{{ url_for('mobile_key_create') }}" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="formgrid">
+   <label>Gerätename<input name="label" maxlength="80" placeholder="Mein Android-Tablet" required></label>
+   <label>Berechtigung<select name="access">
+    {% if can_write %}<option value="write">Lesen und Buchungen bearbeiten</option>{% endif %}
+    <option value="read">Nur lesen</option>
+   </select></label>
+  </div>
+  <button type="submit" class="primary">Geräte-API-Schlüssel erstellen</button>
+ </form>
+</section>
+<section class="panel">
+ <div class="section-head"><div><h2>Meine verbundenen Geräte</h2><p class="muted">Schlüssel können gesperrt oder dauerhaft gelöscht werden. Nach dem Sperren ist eine erneute Verbindung nur mit einem neuen Schlüssel möglich.</p></div></div>
+ {% if mobile_keys %}
+ <div class="table-wrap"><table>
+  <thead><tr><th>Gerät</th><th>Berechtigung</th><th>Erstellt</th><th>Letzte Verwendung</th><th>Status</th><th>Aktionen</th></tr></thead>
+  <tbody>
+  {% for key in mobile_keys %}
+  <tr>
+   <td>{{ key.label }}</td>
+   <td>{{ 'Lesen und Schreiben' if key.access == 'write' else 'Nur lesen' }}</td>
+   <td>{{ key.issued_on|int|datetimeformat if false else key.issued_on }}</td>
+   <td class="muted">Nicht erfasst</td>
+   <td>{% if key.revoked_on %}Gesperrt{% elif not key.is_active or not key.totp_enabled or key.version != key.user_version %}Nicht gültig{% elif key.access == 'write' and key.role not in ('admin','editor') %}Schreiben nicht erlaubt{% else %}Aktiv{% endif %}</td>
+   <td><div class="mobile-key-actions">
+    {% if not key.revoked_on %}<form method="post" action="{{ url_for('mobile_key_revoke',key_id=key.id) }}" data-confirm="API-Schlüssel für {{ key.label }} sperren?"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button type="submit" class="secondary">Sperren</button></form>{% endif %}
+    <form method="post" action="{{ url_for('mobile_key_delete',key_id=key.id) }}" data-confirm="API-Schlüssel für {{ key.label }} unwiderruflich löschen? Die App verliert sofort den Zugriff."><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="confirm_delete" value="1"><button type="submit" class="danger">Löschen</button></form>
+   </div></td>
+  </tr>
+  {% endfor %}
+  </tbody></table></div>
+ {% else %}<p class="muted">Noch kein Geräte-API-Schlüssel vorhanden.</p>{% endif %}
+</section>
+{% if viewer.role == 'admin' %}<p><a class="button secondary" href="{{ url_for('settings') }}#mobile-keys">Zur Administrator-Schlüsselverwaltung</a></p>{% endif %}
+{% endblock %}
