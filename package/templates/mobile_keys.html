@@ -28,7 +28,7 @@
   <tr>
    <td>{{ key.label }}</td>
    <td>{{ 'Lesen und Schreiben' if key.access == 'write' else 'Nur lesen' }}</td>
-   <td>{{ key.issued_on|int|datetimeformat if false else key.issued_on }}</td>
+   <td>{{ key.issued_label }}</td>
    <td class="muted">Nicht erfasst</td>
    <td>{% if key.revoked_on %}Gesperrt{% elif not key.is_active or not key.totp_enabled or key.version != key.user_version %}Nicht gültig{% elif key.access == 'write' and key.role not in ('admin','editor') %}Schreiben nicht erlaubt{% else %}Aktiv{% endif %}</td>
    <td><div class="mobile-key-actions">
