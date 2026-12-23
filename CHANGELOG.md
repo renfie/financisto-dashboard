@@ -1,3 +1,12 @@
+## 1.9.70 – Persönliche Geräte-API-Schlüssel (23.12.2026)
+
+- Angemeldete Benutzer können unter **Meine Geräte** eigene API-Schlüssel für mehrere Android-Geräte erstellen, einzeln sperren und nach Sicherheitsabfrage dauerhaft löschen. Individuelle Gerätenamen, Leserechte und – ausschließlich für Administratoren/Bearbeiter – Schreibrechte.
+- Die neue persönliche Übersicht zeigt Gerätenamen, Berechtigung, Erstellungsdatum und Status. Die letzte Verwendung wird ausdrücklich als „Nicht erfasst“ angezeigt, da bisher keine Nutzungszeitstempel gespeichert werden. Der vollständige Schlüssel erscheint weiterhin nur einmal direkt nach der Erstellung.
+- Alle persönlichen Listen sind serverseitig auf die Benutzer-ID eingeschränkt. Sperren und Löschen prüfen die Eigentümerschaft direkt in der Datenbankabfrage; manipulierte fremde Schlüssel-IDs ergeben 404. Administratoren behalten ihre bisherige übergreifende Verwaltung.
+- Die bestehende Mobile-API und das Tokenformat `fm1_` bleiben unverändert. Laufende Prüfung von Kontosperrung, TOTP, Benutzerversion, Rolle und Schlüsselberechtigung verhindert Rechteausweitung; bereits bestehende Schlüssel bleiben kompatibel.
+- CSRF, SHA-256-Schlüsselhashes, Audit-Protokollierung und das Entfernen zugehöriger Idempotenz-Receipts bei endgültigem Löschen bleiben erhalten.
+- Neue Regressionstests für Selbstverwaltung, fremde IDs, Berechtigungswechsel, Kontosperrung, Administratorzugriff, Alt-Schlüssel und Bearer-Vertrag. **Keine Änderungen am Android-Repository oder an der App 0.2.13.**
+
 ## 1.9.69 – Wiederkehrende Einzelbuchungen über Mobile-API bearbeiten (17.12.2026)
 
 - **PUT /api/mobile/v1/bookings/{id}:** Auch bereits automatisch/manuell durch eine Wiederholungsregel erzeugte oder einer Regel zugeordnete Buchungen können jetzt einzeln bearbeitet werden. Die bisherige pauschale Sperre für PUT auf Datensätze mit `recurring_runs` wurde entfernt.
