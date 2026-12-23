@@ -76,7 +76,7 @@
 {% endif %}
 <section class="panel" id="mobile-keys">
  <div class="section-head"><h2>Android-App · API-Schlüssel</h2><p class="muted">Erstelle für jedes Gerät einen widerrufbaren Schlüssel. Das Web-Passwort wird nicht in der App hinterlegt.</p></div>
- <p class="hint">Für den Servermodus muss „Web-Dashboard“ führend sein. Schlüssel haben kein automatisches Ablaufdatum. Ein angemeldeter Administrator kann sie erstellen, sperren und endgültig löschen. Der Schlüssel wird nur einmal angezeigt; bitte sicher aufbewahren.</p>
+ <p class="hint">Für den Servermodus muss „Web-Dashboard“ führend sein. Schlüssel haben kein automatisches Ablaufdatum. Angemeldete Benutzer verwalten ihre eigenen Schlüssel unter „Meine Geräte“; Administratoren können hier zusätzlich alle Schlüssel verwalten. Der Schlüssel wird nur einmal angezeigt; bitte sicher aufbewahren.</p>
  <form class="formstack" method="post" action="{{ url_for('mobile_key_create') }}" autocomplete="off">
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
   <div class="formgrid"><label>Gerät<input name="label" maxlength="80" placeholder="Galaxy S26" required></label><label>Berechtigung<select name="access"><option value="write">Lesen und Buchungen bearbeiten</option><option value="read">Nur lesen</option></select></label></div>
