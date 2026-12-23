@@ -1,3 +1,12 @@
+## 1.9.70 – Personal device API keys (2026-12-23)
+
+- Signed-in users can create, revoke and permanently delete their own Android device keys under **My devices**, with independent names and support for multiple devices. Read access is available to all users; write access only to admins and editors.
+- Personal key lists show device name, permission, creation time and status. Last use is explicitly shown as “Not recorded” because usage timestamps are not currently stored. The full secret is still displayed only once, immediately after creation.
+- Personal listings are scoped by the signed-in user ID. Revoke/delete enforce ownership in SQL; forged foreign key IDs return 404. Administrators retain their cross-user management panel.
+- Existing Mobile API endpoints and `fm1_` Bearer token format are unchanged. Live checks for account suspension, TOTP, user version, role and key access prevent privilege escalation; legacy keys remain compatible.
+- CSRF, SHA-256 token hashes, audit records and deletion of related idempotency receipts remain intact.
+- New regression coverage for self-service, foreign IDs, role changes, account suspension, admin controls, legacy keys and Android Bearer contract. **No Android repository or app 0.2.13 changes.**
+
 ## 1.9.69 – Edit individual recurring-linked Mobile API bookings (2026-12-17)
 
 - **PUT /api/mobile/v1/bookings/{id}:** Previously auto/manual-posted or rule-matched transactions can now be edited individually. The blanket PUT rejection for rows linked from `recurring_runs` has been removed.
