@@ -34,7 +34,7 @@ Do not install over an existing project directory or copy the release's `package
 Extract a newer release into **a different directory** from the production installation. Run the updater as the normal user who owns the existing project:
 
 ```bash
-/path/to/financisto-release-1.9.69/update.sh /path/to/existing/financisto-dashboard
+/path/to/financisto-release-1.9.70/update.sh /path/to/existing/financisto-dashboard
 ```
 
 Existing installations can be updated with the current release archive without reinstalling the dashboard. The updater checks the directory structure, Docker access, file ownership and Python syntax before making changes. It backs up the prior source and uses SQLite's online backup API to create a consistent database snapshot. Configuration is preserved in the host's `.env` and secrets remain on the host.
@@ -174,3 +174,6 @@ The existing booking-entry, master-data management and A5 monthly-sheet features
 
 Includes transaction-focused regression tests and an [individual booking edit API guide](docs/MOBILE_BOOKING_EDIT.en.md). **The Android app is unchanged.**
 
+## Release 1.9.70
+
+**Personal device keys:** Signed-in users can manage their own Android API credentials in **My devices**. Viewers are restricted to read-only keys. Admin cross-user management remains available; foreign IDs are protected. Last use is not recorded. Existing Mobile API and Android app 0.2.13 are unchanged.
