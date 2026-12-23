@@ -3723,7 +3723,7 @@ def mobile_key_settings():
     """Personal device credentials; never expose another user's keys."""
     user=current_user()
     with get_db() as db:
-        keys=db.execute("""SELECT m.id,m.label,m.access,m.issued_on,m.expires_on,m.revoked_on,
+        keys=db.execute("""SELECT m.id,m.label,m.access,m.issued_on,datetime(m.issued_on,'unixepoch','localtime') issued_label,m.expires_on,m.revoked_on,
                    u.username,u.is_active,u.role,u.version,u.totp_enabled,m.user_version
                    FROM mobile_api_keys m JOIN users u ON u.id=m.user_id
                    WHERE m.user_id=? ORDER BY m.id DESC""",(user['id'],)).fetchall()
