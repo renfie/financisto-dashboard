@@ -1,6 +1,10 @@
-# Mobile API – Übersicht / Overview (v1.9.69)
+# Mobile API – Übersicht / Overview (v1.9.70)
 
 **Basis / Base:** `/api/mobile/v1`. Die serverseitige API ist versioniert; bestehende URLs bleiben stabil. Diese Seite ist der zentrale Einstiegspunkt für FieLanzen und externe Clients. / This page is the central index for the versioned Mobile API.
+
+## Persönliche Geräte-API-Schlüssel / Personal device credentials
+
+Angemeldete Benutzer können unter **Meine Geräte** (`GET /settings/mobile-keys`) eigene Schlüssel erstellen, sperren und löschen. Viewer dürfen nur Leseschlüssel erstellen; Editor/Admin dürfen auch Schreibschlüssel erstellen. Die Administrator-Übersicht unter `/settings` bleibt erhalten. Der vollständige Schlüssel wird nur bei Erstellung gezeigt. / Signed-in users can manage their own device keys under **My devices**; viewers can issue read-only keys, editors/admins can also issue write keys. The full token is shown only once. Existing Android app 0.2.13 clients and Bearer tokens remain compatible.
 
 ## Authentifizierung / Authentication
 
