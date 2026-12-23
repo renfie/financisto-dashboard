@@ -8,7 +8,7 @@ Der Linux-Projektbenutzer (egal wie er heißt) muss sein Verzeichnis besitzen, d
 
 ```
 mkdir -p ~/docker-files/financisto-dashboard
-cp -R ./financisto-release-1.9.69/package/. ~/docker-files/financisto-dashboard/
+cp -R ./financisto-release-1.9.70/package/. ~/docker-files/financisto-dashboard/
 cd ~/docker-files/financisto-dashboard
 ./install.sh
 ```
@@ -16,7 +16,7 @@ cd ~/docker-files/financisto-dashboard
 Bestehende Installation aktualisieren:
 
 ```
-cd ~/docker-files/financisto-release-1.9.69
+cd ~/docker-files/financisto-release-1.9.70
 ./update.sh
 ```
 
@@ -406,3 +406,6 @@ Die bisherigen Funktionen der Buchungsseite, Stammdatenverwaltung und des A5-Mon
 
 Neu sind transaktionale Regressionstests und die [API-Anleitung zur Einzelbuchungsbearbeitung](docs/MOBILE_BOOKING_EDIT.de.md). **Die Android-App wird nicht verändert.**
 
+## Release 1.9.70
+
+**Persönliche Geräte-API-Schlüssel:** Alle angemeldeten Benutzer können im Menü **Meine Geräte** eigene Android-Schlüssel erstellen, sperren und löschen. Leser dürfen nur Leseschlüssel anlegen. Die übergreifende Administratorverwaltung bleibt erhalten; fremde IDs sind geschützt. Letzte Verwendung wird nicht protokolliert. Die Mobile-API und Android-App 0.2.13 bleiben unverändert.
