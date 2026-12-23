@@ -10,8 +10,14 @@
 
 **Deutschsprachiges, selbst gehostetes Finanzdashboard für Docker** – mit Finanzberichten, Buchungsverwaltung, wiederkehrenden Buchungen, PWA und sicherem Import von [Financisto](https://github.com/dsolonenko/financisto)-Backups.
 
-**Offizielles Release v1.9.69:** [ZIP und Prüfsumme herunterladen](https://github.com/renfie/financisto-dashboard/releases/latest) · [Versionshistorie](https://github.com/renfie/financisto-dashboard/releases).
+**Offizielles Release v1.9.70:** [ZIP und Prüfsumme herunterladen](https://github.com/renfie/financisto-dashboard/releases/latest) · [Versionshistorie](https://github.com/renfie/financisto-dashboard/releases).
 
+
+## Release 1.9.70
+
+**Eigene Android-Geräteschlüssel für alle Benutzer:** Im neuen Menü **Meine Geräte** können angemeldete Benutzer ihre eigenen Geräte-API-Schlüssel anlegen, sperren und löschen. Schreibschlüssel sind Administratoren und Bearbeitern vorbehalten; Leser erhalten nur Leseschlüssel. Fremde Schlüssel bleiben geschützt, Administratoren behalten die übergreifende Verwaltung. Bestehende Android-Schlüssel und die Mobile-API funktionieren unverändert.
+
+Der vollständige Schlüssel wird nur bei Erstellung angezeigt. Gerätename, Recht, Erstellungszeit und Status sind sichtbar; die letzte Nutzung wird bislang nicht protokolliert. Die Android-App 0.2.13 wurde nicht verändert.
 
 ## Release 1.9.69
 
