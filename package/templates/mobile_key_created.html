@@ -6,6 +6,6 @@
  <p class="notice"><strong>Einmalige Anzeige:</strong> Dieser Schlüssel wird nicht noch einmal angezeigt. Kopiere ihn jetzt in die FieLanzen-App unter Mehr → Datenquelle. Speichere ihn nicht in unverschlüsselten Notizen oder Screenshots.</p>
  <label>API-Schlüssel<input type="text" value="{{ secret }}" readonly id="mobile-api-secret" autocomplete="off" spellcheck="false"></label>
  <p class="hint">Berechtigung: {{ 'Lesen und Buchen' if access=='write' else 'Nur lesen' }} · Gültigkeit: unbegrenzt (kein automatischer Ablauf) · Bei Verlust oder Gerätewechsel den Schlüssel sperren.</p>
- <a class="button secondary" href="{{ url_for('settings') }}#mobile-keys">Zur Schlüsselverwaltung zurück</a>
+ <a class="button secondary" href="{{ url_for('mobile_key_settings') }}">Zur Schlüsselverwaltung zurück</a>
 </section>
 {% endblock %}
