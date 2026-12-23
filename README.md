@@ -9,8 +9,14 @@
 
 **An independent, self-hosted personal-finance dashboard for Docker**, featuring transaction management, financial reporting, recurring transactions, an installable PWA, and import/export compatibility with [Financisto](https://github.com/dsolonenko/financisto) backups.
 
-**Official release v1.9.69:** [Download ZIP and checksum](https://github.com/renfie/financisto-dashboard/releases/latest) · [Release history](https://github.com/renfie/financisto-dashboard/releases).
+**Official release v1.9.70:** [Download ZIP and checksum](https://github.com/renfie/financisto-dashboard/releases/latest) · [Release history](https://github.com/renfie/financisto-dashboard/releases).
 
+
+## Release 1.9.70
+
+**Self-service Android device keys:** Every signed-in user now has a **My devices** page to create, revoke and permanently delete their own device API keys. Admins/editors can request read/write access; viewers can request read-only access. Other users' credentials are inaccessible; admins retain cross-user management. Existing Android tokens and Mobile API endpoints remain compatible.
+
+Full secrets are shown only on creation. Device name, permission, issue time and status are shown; last-use timestamps are not yet recorded. The Android app 0.2.13 is unchanged.
 
 ## Release 1.9.69
 
